@@ -43,6 +43,15 @@ test("CopyTrading requests 20x and uses the configured risk for each strategy", 
     assert.equal(strategy.config.LEVERAGE, 20, name);
     assert.equal(strategy.config.MAX_LOSS_VALUE, expectedRisk[name], name);
     const original = deployments.production.strategies[name];
+    const expectedConfig = { ...original.config };
+    if (name === "TradingPatterns") {
+      assert.equal(expectedConfig.HEADSHOULDERS_SHORT_RISK_MULTIPLIER, 0.5);
+      assert.equal(
+        Object.hasOwn(strategy.config, "HEADSHOULDERS_SHORT_RISK_MULTIPLIER"),
+        false,
+      );
+      delete expectedConfig.HEADSHOULDERS_SHORT_RISK_MULTIPLIER;
+    }
     assert.deepEqual(
       structuredClone({
         ...strategy.config,
@@ -50,7 +59,7 @@ test("CopyTrading requests 20x and uses the configured risk for each strategy", 
         LEVERAGE: original.config.LEVERAGE,
       }),
       structuredClone({
-        ...original.config,
+        ...expectedConfig,
         LEVERAGE: original.config.LEVERAGE,
       }),
       name,
@@ -58,7 +67,7 @@ test("CopyTrading requests 20x and uses the configured risk for each strategy", 
   }
 });
 
-test("Production requests 20x and preserves every strategy setting and risk limit", () => {
+test("Production requests 20x, changes only the HS SHORT multiplier and preserves risk limits", () => {
   assert.equal(deployments.production.accountId, "bybit-default");
   assert.equal(Object.keys(deployments.production.strategies).length, 14);
   for (const [name, strategy] of Object.entries(
@@ -77,7 +86,13 @@ test("Production requests 20x and preserves every strategy setting and risk limi
       structuredClone(strategy),
       structuredClone({
         ...original,
-        config: { ...original.config, LEVERAGE: 20 },
+        config: {
+          ...original.config,
+          LEVERAGE: 20,
+          ...(name === "TradingPatterns"
+            ? { HEADSHOULDERS_SHORT_RISK_MULTIPLIER: 0.5 }
+            : {}),
+        },
       }),
       name,
     );

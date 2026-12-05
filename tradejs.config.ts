@@ -26,7 +26,7 @@ export default {
       MarketFlushReversal: "protected-v1-h1range50-20260824",
       DoubleTap: "production-reference-20260908",
       StructureZones: "transition-breakout-20260825",
-      TradingPatterns: "e-late-entry-20261006",
+      TradingPatterns: "hs-short-half-risk-20261205",
       RangeReclaim: "intersection-low-low-short-20261113",
       TrendShift: "short-q5-20260819",
       TrendFollow: "short-breadth-loss-guard-20260819",

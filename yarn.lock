@@ -1576,9 +1576,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tradejs/strategy-ridge-m15@npm:0.1.7":
-  version: 0.1.7
-  resolution: "@tradejs/strategy-ridge-m15@npm:0.1.7"
+"@tradejs/strategy-ridge-m15@npm:0.1.8":
+  version: 0.1.8
+  resolution: "@tradejs/strategy-ridge-m15@npm:0.1.8"
   peerDependencies:
     "@tradejs/core": ^3.1.30 || >=3.1.31-beta.323 <3.1.31
     "@tradejs/strategy-diamond": 0.1.4
@@ -1588,11 +1588,11 @@ __metadata:
     "@tradejs/strategy-head-and-shoulders": 3.0.10
     "@tradejs/strategy-kit": 3.0.7
     "@tradejs/strategy-liquidity-tails": 3.0.8
-    "@tradejs/strategy-trading-patterns": 0.1.4
+    "@tradejs/strategy-trading-patterns": 0.1.5
     "@tradejs/strategy-trend-follow": 3.0.8
     "@tradejs/strategy-trend-shift": 3.0.7
     "@tradejs/types": ^3.1.30 || >=3.1.31-beta.323 <3.1.31
-  checksum: 10c0/3edf0bf413b64c72cceab7e2b074f215102a7b2c611b2d92fee4acbe0f177a8a77a951b297008f0585ea41e313b205bb3f82cabd2f0042878be6b049e7de1b81
+  checksum: 10c0/52804478de54b474f14b94b397631d18b6beb5cbc3d9472cd5b3ad7baca87c00331136e23230119383e27a3ae0df0926f8870004794f86b60be74631d7028d64
   languageName: node
   linkType: hard
 
@@ -1607,9 +1607,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tradejs/strategy-trading-patterns@npm:0.1.4":
-  version: 0.1.4
-  resolution: "@tradejs/strategy-trading-patterns@npm:0.1.4"
+"@tradejs/strategy-trading-patterns@npm:0.1.5":
+  version: 0.1.5
+  resolution: "@tradejs/strategy-trading-patterns@npm:0.1.5"
   peerDependencies:
     "@tradejs/core": ^3.0.1
     "@tradejs/strategy-diamond": ^0.1.1
@@ -1618,7 +1618,7 @@ __metadata:
     "@tradejs/strategy-head-and-shoulders": ^3.0.5
     "@tradejs/strategy-kit": ^3.0.5
     "@tradejs/types": ^3.0.1
-  checksum: 10c0/353d57a5c7ec736e5e1c6a98af99bcc00ba91506acb621eadbb8cf6d2f9c7b27fd1022d5f14e63abc4305b5eee49427eba12ec9e4174351d4d2b6c9a6ae8095c
+  checksum: 10c0/e2568c0bb7dfad43aff7a64f9ca51d03fffd285b7744d48c80d56f97e6e9e568e2ce90bac6a5a392c34e9b2ada611ea8c0770dcbf7c5c24b2920c1eb9feffc4e
   languageName: node
   linkType: hard
 
@@ -6363,9 +6363,9 @@ __metadata:
     "@tradejs/strategy-market-flush-reversal": "npm:3.0.9"
     "@tradejs/strategy-range-reclaim": "npm:0.1.5"
     "@tradejs/strategy-relative-rotation": "npm:3.0.7"
-    "@tradejs/strategy-ridge-m15": "npm:0.1.7"
+    "@tradejs/strategy-ridge-m15": "npm:0.1.8"
     "@tradejs/strategy-structure-zones": "npm:3.0.8"
-    "@tradejs/strategy-trading-patterns": "npm:0.1.4"
+    "@tradejs/strategy-trading-patterns": "npm:0.1.5"
     "@tradejs/strategy-trend-follow": "npm:3.0.8"
     "@tradejs/strategy-trend-line": "npm:3.0.6"
     "@tradejs/strategy-trend-shift": "npm:3.0.7"
