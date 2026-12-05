@@ -8,3 +8,5 @@ CRON_TZ=Europe/Moscow
 30 22 * * * cd /app && PROJECT_CWD=/app DOTENV_CONFIG_PATH=/app/.env NODE_OPTIONS="--max-old-space-size=${DERIVATIVES_INGEST_HEAP_MB:-1536}" ./node_modules/.bin/tradejs derivatives:ingest:coinalyze:all --days 2 >> /var/log/cron.derivatives.coinalyze.all.log 2>&1
 0 23 * * * cd /app && PROJECT_CWD=/app DOTENV_CONFIG_PATH=/app/.env NODE_OPTIONS="--max-old-space-size=${CONTINUITY_HEAP_MB:-1536}" ./node_modules/.bin/tradejs continuity >> /var/log/cron.continuity.log 2>&1
 5,35 * * * * cd /app && PROJECT_CWD=/app DOTENV_CONFIG_PATH=/app/.env timeout 600 node --env-file=/app/.env ./scripts/range-reclaim-ticker-profiles.mjs refresh >> /var/log/cron.range-reclaim.ticker-profiles.log 2>&1
+CRON_TZ=UTC
+10 0 * * * cd /app && PROJECT_CWD=/app DOTENV_CONFIG_PATH=/app/.env timeout 120 ./node_modules/.bin/tradejs bybit:market-snapshot >> /proc/1/fd/1 2>&1
