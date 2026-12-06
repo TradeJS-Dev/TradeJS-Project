@@ -1,8 +1,5 @@
 import type { RuntimeDeploymentDeclaration } from "@tradejs/types";
-import { doubleTapRuntime } from "../strategies/double-tap";
-import { headAndShouldersRuntime } from "../strategies/head-and-shoulders";
-import { liquidityTailsRuntime } from "../strategies/liquidity-tails";
-import { tradingPatternsRuntime } from "../strategies/trading-patterns";
+import { ridgeM15Tickers } from "../ticker-sets/ridge-m15";
 
 export const copyTradingDeployment = {
   label: "CopyTrading",
@@ -10,34 +7,9 @@ export const copyTradingDeployment = {
   provider: "bybit",
   accountId: "bybit-tradejs",
   enabled: true,
+  assetClasses: ["crypto"],
+  tickers: [...ridgeM15Tickers],
   strategies: {
-    DoubleTap: {
-      ...doubleTapRuntime,
-      config: { ...doubleTapRuntime.config, MAX_LOSS_VALUE: 5, LEVERAGE: 20 },
-    },
-    HeadAndShoulders: {
-      ...headAndShouldersRuntime,
-      config: {
-        ...headAndShouldersRuntime.config,
-        MAX_LOSS_VALUE: 10,
-        LEVERAGE: 20,
-      },
-    },
-    LiquidityTails: {
-      ...liquidityTailsRuntime,
-      config: {
-        ...liquidityTailsRuntime.config,
-        MAX_LOSS_VALUE: 10,
-        LEVERAGE: 20,
-      },
-    },
-    TradingPatterns: {
-      ...tradingPatternsRuntime,
-      config: {
-        ...tradingPatternsRuntime.config,
-        MAX_LOSS_VALUE: 20,
-        LEVERAGE: 20,
-      },
-    },
+    RidgeM15: { enabled: true, config: { MAX_LOSS_VALUE: 20 } },
   },
 } satisfies RuntimeDeploymentDeclaration;

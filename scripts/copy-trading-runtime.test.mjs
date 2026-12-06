@@ -29,42 +29,22 @@ const loadDeclaration = (relativePath) => {
 const deployments = loadDeclaration("config/runtime/index.ts").runtime
   .deployments;
 
-test("CopyTrading requests 20x and uses the configured risk for each strategy", () => {
-  const copy = deployments.CopyTrading;
+test("CopyTrading runs RidgeM15 at 20 USDT on the Agent market scope", () => {
+  const { CopyTrading: copy, Agent: agent } = deployments;
+
   assert.equal(copy.accountId, "bybit-tradejs");
-  assert.equal(Object.keys(copy.strategies).length, 4);
-  const expectedRisk = {
-    DoubleTap: 5,
-    HeadAndShoulders: 10,
-    LiquidityTails: 10,
-    TradingPatterns: 20,
-  };
-  for (const [name, strategy] of Object.entries(copy.strategies)) {
-    assert.equal(strategy.config.LEVERAGE, 20, name);
-    assert.equal(strategy.config.MAX_LOSS_VALUE, expectedRisk[name], name);
-    const original = deployments.production.strategies[name];
-    const expectedConfig = { ...original.config };
-    if (name === "TradingPatterns") {
-      assert.equal(expectedConfig.HEADSHOULDERS_SHORT_RISK_MULTIPLIER, 0.5);
-      assert.equal(
-        Object.hasOwn(strategy.config, "HEADSHOULDERS_SHORT_RISK_MULTIPLIER"),
-        false,
-      );
-      delete expectedConfig.HEADSHOULDERS_SHORT_RISK_MULTIPLIER;
-    }
-    assert.deepEqual(
-      structuredClone({
-        ...strategy.config,
-        MAX_LOSS_VALUE: original.config.MAX_LOSS_VALUE,
-        LEVERAGE: original.config.LEVERAGE,
-      }),
-      structuredClone({
-        ...expectedConfig,
-        LEVERAGE: original.config.LEVERAGE,
-      }),
-      name,
-    );
-  }
+  assert.equal(copy.connectorName, "bybit");
+  assert.equal(copy.provider, "bybit");
+  assert.equal(copy.enabled, true);
+  assert.deepEqual(structuredClone(copy.assetClasses), ["crypto"]);
+  assert.ok(copy.tickers.length > 0);
+  assert.deepEqual(
+    structuredClone(copy.tickers),
+    structuredClone(agent.tickers),
+  );
+  assert.deepEqual(structuredClone(copy.strategies), {
+    RidgeM15: { enabled: true, config: { MAX_LOSS_VALUE: 20 } },
+  });
 });
 
 test("Production requests 20x, changes only the HS SHORT multiplier and preserves risk limits", () => {
