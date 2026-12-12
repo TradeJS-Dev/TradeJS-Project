@@ -105,6 +105,9 @@ Read the complete matching Project-local `SKILL.md` before acting:
   pocket discovery, stability, and gate-vs-LLM analysis.
 - `$strategy-candidate-report` and `$strategy-candidate-compare` — read-only
   candidate reporting and production comparison.
+- `$strategy-factor-check` — rank relative strength against BTC on cached Bybit USDT candles.
+- `$strategy-joint-loss` — compare the worst days of two frozen core variants.
+- `$execution-shortfall` — explain the price difference and fees for one observed entry.
 - `$strategy-improvement-plan` and `$strategy-improvement-research` — causal
   planning and bounded new research without production changes.
 - `$strategy-research` — automatic `research:strategy` execution for the
