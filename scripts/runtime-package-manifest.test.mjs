@@ -75,6 +75,34 @@ const makeFixture = ({
   return root;
 };
 
+test("pins independent provider packages and checks their host peers", (t) => {
+  const root = makeFixture();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const file = path.join(root, "package.json");
+  const pkg = JSON.parse(fs.readFileSync(file, "utf8"));
+  for (const name of ["@tradejs/plugin-volume", "@vendor/plugin-events"]) {
+    pkg.dependencies[name] = "1.2.3";
+    const dir = path.join(root, "node_modules", name);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, "package.json"),
+      JSON.stringify({
+        name,
+        version: "1.2.3",
+        peerDependencies: { "@tradejs/node": "^3.0.0" },
+      }),
+    );
+  }
+  fs.writeFileSync(file, JSON.stringify(pkg));
+  const build = () =>
+    buildRuntimePackageManifest({ root, projectSha: "a".repeat(40) });
+  assert.equal(build().packages["@vendor/plugin-events"], "1.2.3");
+  assert.equal(build().packages["@tradejs/plugin-volume"], "1.2.3");
+  pkg.dependencies["@tradejs/plugin-volume"] = "1.2.3-beta.1";
+  fs.writeFileSync(file, JSON.stringify(pkg));
+  assert.throws(build, /exact stable version/);
+});
+
 test("records only exact installed TradeJS package versions and project SHA", (t) => {
   const root = makeFixture();
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));

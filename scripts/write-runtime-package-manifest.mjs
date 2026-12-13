@@ -47,7 +47,11 @@ export const buildRuntimePackageManifest = ({
   const resolvedProjectSha = resolveProjectSha(root, projectSha);
   const packageJson = readJson(path.join(root, "package.json"));
   const directRuntimePackages = Object.keys(packageJson.dependencies)
-    .filter((name) => name.startsWith("@tradejs/"))
+    .filter(
+      (name) =>
+        name.startsWith("@tradejs/") ||
+        /^(?:@[\w.-]+\/)?plugin-[a-z][a-z0-9-]*$/.test(name),
+    )
     .sort();
   const directPackageIdentities = new Map(
     directRuntimePackages.map((name) => [
