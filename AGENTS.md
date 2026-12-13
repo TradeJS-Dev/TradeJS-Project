@@ -128,6 +128,10 @@ Read the complete matching Project-local `SKILL.md` before acting:
 - `$strategy-candidate-report` and `$strategy-candidate-compare` — read-only
   candidate reporting and production comparison.
 - `$strategy-factor-check` — rank relative strength against BTC on cached Bybit USDT candles.
+- `$strategy-research-review` — Review verified research history, failures and exposure.
+- `$strategy-hypothesis` — Specify a falsifiable mechanism and stopping rules.
+- `$strategy-signal-research` — Measure pretrade events against matched controls.
+- `$strategy-portfolio-research` — Separate ordering and delayed-entry effects in portfolio replay.
 - `$strategy-joint-loss` — compare the worst days of two frozen core variants.
 - `$execution-shortfall` — explain the price difference and fees for one observed entry.
 - `$strategy-improvement-plan` and `$strategy-improvement-research` — causal
