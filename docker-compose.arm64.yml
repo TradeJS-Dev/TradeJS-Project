@@ -1,0 +1,11 @@
+# Optional overlay for docker-compose.dev.yml after a logical restore.
+# Do not mount the existing AMD64 cluster on a different architecture.
+services:
+  timescale:
+    image: timescale/timescaledb:2.22.1-pg16
+    platform: linux/arm64
+
+volumes:
+  pgdata:
+    name: investing_pgdata_arm64
+    external: true

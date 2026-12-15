@@ -101,6 +101,28 @@ existing local databases without relabelling or deleting them. Create these
 volumes first on a new machine. Do not use `docker compose down -v` unless you
 explicitly intend to delete those databases.
 
+### Local candle maintenance
+
+After a bulk import finishes, check the last run and the cutoff for the
+`public.candles` compression job. Run the following command only when you
+intend to resume the existing 30-day policy. It keeps the other jobs and
+the current schedule intact. Old chunks may start compressing immediately.
+
+```bash
+docker exec -i inv-timescale sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < scripts/resume-candles-compression.sql
+```
+
+The default Compose file keeps the original AMD64 cluster. On Apple Silicon,
+`docker-compose.arm64.yml` is an optional overlay for a **separate** external
+volume named `investing_pgdata_arm64`. Create a fresh cluster and restore a
+logical dump with the same TimescaleDB version before switching. Verify the
+restored rows, compression jobs and application reads. Keep the original
+volume available for rollback. To validate the merged configuration offline,
+run `docker compose -f docker-compose.dev.yml -f docker-compose.arm64.yml config --quiet`.
+
+Verify policy handling with `psql -X -f scripts/timescale-compression.test.sql`
+against an empty disposable TimescaleDB database. The test rolls back its fixture.
+
 ## Backtest and research
 
 Run personal operational flows from this repository:
