@@ -46,7 +46,14 @@
     "validate": "node ./scripts/validate-project.mjs",
     "test": "node --test ./scripts/*.test.mjs ./.codex/skills/*/scripts/*.test.mjs",
     "checks": "yarn format:check && yarn typecheck && yarn validate && yarn test && yarn notes:check && yarn runtime:manifest && yarn runtime:validate && NODE_ENV=production yarn build",
-    "mcp:worker": "tradejs mcp-worker"
+    "mcp:worker": "tradejs mcp-worker",
+    "observations:setup": "node observations/setup.mjs",
+    "observations:sync": "node observations/run.mjs sync",
+    "observations:status": "node observations/run.mjs status",
+    "observations:coverage": "node observations/run.mjs coverage",
+    "observations:inputs": "node observations/run.mjs inputs",
+    "observations:service": "node observations/service.mjs",
+    "observations:check": "node --test scripts/observations.test.mjs observations/*.test.mjs"
   },
   "dependencies": {
     "@tradejs/app": "3.1.31-beta.349",

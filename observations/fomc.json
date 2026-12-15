@@ -1,0 +1,58 @@
+[
+  {
+    "eventId": "us.fomc.decision:2027-01-27",
+    "marketId": "3215012",
+    "conditionId": "0xf6e7c89ec4b5d3c887ed9b70dfbcac9392e287367783ce475d32e8c16ed9f61c",
+    "tokenId": "63563009510989471204377539732457086916124654411092982704760023438039220215330",
+    "rulesHash": "21ba898c0bdbaa88285a7bd33af8aaf75e2605bf8acbe35fb01c3dc4ef15800c",
+    "side": "Yes",
+    "version": 3,
+    "confirmedAt": 1797347623000,
+    "validFrom": 1797347623000,
+    "validTo": 1801076400000,
+    "eventAt": 1801076400000,
+    "observeUntil": 1801076400000
+  },
+  {
+    "eventId": "us.fomc.decision:2027-03-17",
+    "marketId": "6322991",
+    "conditionId": "0x473aa7f3b03f4bcb2fec9481ab6116e25e0a2cfbfb6781c01386e611427efc92",
+    "tokenId": "67062128334253757212001792228718415922525358311513927326764955603971264172359",
+    "rulesHash": "19ac6954968b231e850a07e2e11258defe01b389b31e5d5a07a487e2f226126a",
+    "side": "Yes",
+    "version": 1,
+    "confirmedAt": 1797347623000,
+    "validFrom": 1797347623000,
+    "validTo": 1805306400000,
+    "eventAt": 1805306400000,
+    "observeUntil": 1805306400000
+  },
+  {
+    "eventId": "us.fomc.decision:2027-04-28",
+    "marketId": "6353937",
+    "conditionId": "0xa55e6d0a127dc7f882b95cc8aa3027dc4846ba8a08a06a358f637cc03a6002ac",
+    "tokenId": "92199856198491275974466415643782357799240104314088671664656875045136906216387",
+    "rulesHash": "eaa096367e6c8842db59dc2510429042f05caaf47080e50a4cefae0b5f8f3d2c",
+    "side": "Yes",
+    "version": 1,
+    "confirmedAt": 1797347623000,
+    "validFrom": 1797347623000,
+    "validTo": 1808935200000,
+    "eventAt": 1808935200000,
+    "observeUntil": 1808935200000
+  },
+  {
+    "eventId": "us.fomc.decision:2027-06-09",
+    "marketId": "7707954",
+    "conditionId": "0x029c5e1f16693a03d64c51c71707ed207c008000000000000000000000000200",
+    "tokenId": "1180903441547063864657881908193757077125185972110402534765919020329721659904",
+    "rulesHash": "c6f4b7d03b0230132c01a85d4521d0c7d119640eb664b81ee8e316443f7d573c",
+    "side": "Yes",
+    "version": 1,
+    "confirmedAt": 1797347623000,
+    "validFrom": 1797347623000,
+    "validTo": 1812564000000,
+    "eventAt": 1812564000000,
+    "observeUntil": 1812564000000
+  }
+]

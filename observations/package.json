@@ -1,0 +1,10 @@
+{
+  "name": "tradejs-local-observations",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@tradejs/plugin-defillama": "file:tradejs-plugin-defillama-0.3.0.tgz",
+    "@tradejs/plugin-polymarket": "0.2.1-beta.2",
+    "pg": "8.22.0"
+  }
+}
