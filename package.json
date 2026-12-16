@@ -57,14 +57,14 @@
     "observations:check": "node --test scripts/observations.test.mjs observations/*.test.mjs"
   },
   "dependencies": {
-    "@tradejs/app": "3.1.31-beta.349",
+    "@tradejs/app": "3.1.31-beta.352",
     "@tradejs/base": "3.1.9",
-    "@tradejs/cli": "3.1.31-beta.349",
-    "@tradejs/connectors": "3.1.31-beta.349",
-    "@tradejs/core": "3.1.31-beta.349",
-    "@tradejs/indicators": "3.1.31-beta.349",
-    "@tradejs/infra": "3.1.31-beta.349",
-    "@tradejs/node": "3.1.31-beta.349",
+    "@tradejs/cli": "3.1.31-beta.352",
+    "@tradejs/connectors": "3.1.31-beta.352",
+    "@tradejs/core": "3.1.31-beta.352",
+    "@tradejs/indicators": "3.1.31-beta.352",
+    "@tradejs/infra": "3.1.31-beta.352",
+    "@tradejs/node": "3.1.31-beta.352",
     "@tradejs/strategy-adaptive-momentum-ribbon": "3.0.6",
     "@tradejs/strategy-adaptive-trend-channel": "3.0.7",
     "@tradejs/strategy-breakout": "3.0.5",
@@ -72,7 +72,7 @@
     "@tradejs/strategy-diamond": "0.1.4",
     "@tradejs/strategy-double-tap": "3.0.7",
     "@tradejs/strategy-dragon": "0.1.5",
-    "@tradejs/strategy-flag": "0.1.8",
+    "@tradejs/strategy-flag": "0.1.9",
     "@tradejs/strategy-gartley": "0.1.4",
     "@tradejs/strategy-grid": "3.0.6",
     "@tradejs/strategy-grid-classic": "3.0.6",
@@ -82,10 +82,10 @@
     "@tradejs/strategy-liquidity-tails": "3.0.8",
     "@tradejs/strategy-liquidity-zones": "3.0.6",
     "@tradejs/strategy-ma-strategy": "3.0.6",
-    "@tradejs/strategy-market-flush-reversal": "3.0.9",
-    "@tradejs/strategy-range-reclaim": "0.1.5",
+    "@tradejs/strategy-market-flush-reversal": "3.0.10",
+    "@tradejs/strategy-range-reclaim": "0.1.6",
     "@tradejs/strategy-relative-rotation": "3.0.7",
-    "@tradejs/strategy-ridge-m15": "0.1.8",
+    "@tradejs/strategy-ridge-m15": "0.1.9",
     "@tradejs/strategy-structure-zones": "3.0.8",
     "@tradejs/strategy-trading-patterns": "0.1.5",
     "@tradejs/strategy-trend-follow": "3.0.8",
@@ -93,13 +93,13 @@
     "@tradejs/strategy-trend-shift": "3.0.7",
     "@tradejs/strategy-volatility-compression-breakout": "3.0.6",
     "@tradejs/strategy-volume-divergence": "3.0.8",
-    "@tradejs/types": "3.1.31-beta.349"
+    "@tradejs/types": "3.1.31-beta.352"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
+    "@types/node": "^24.19.5",
     "@types/semver": "^7",
-    "prettier": "^3.6.2",
-    "semver": "^7.8.5",
+    "prettier": "^3.10.3",
+    "semver": "^7.8.6",
     "typescript": "^5.9.0"
   },
   "engines": {
@@ -110,6 +110,6 @@
     "next-auth": "5.0.0-beta.32",
     "body-parser": "2.4.0",
     "puppeteer@npm:24.43.1": "25.19.0",
-    "ws@npm:8.21.1": "8.23.1"
+    "ws@npm:8.21.1": "8.23.3"
   }
 }
