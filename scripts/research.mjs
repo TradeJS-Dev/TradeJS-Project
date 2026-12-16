@@ -11,7 +11,12 @@ const framework = path.resolve(
 const cli = path.join(framework, "packages/cli/dist/cli.js");
 const args = process.argv.slice(2);
 if (
-  !["research:core", "research:strategy", "research:signal"].includes(args[0])
+  ![
+    "research:core",
+    "research:strategy",
+    "research:signal",
+    "research:market",
+  ].includes(args[0])
 ) {
   throw new Error("Expected a research command");
 }
