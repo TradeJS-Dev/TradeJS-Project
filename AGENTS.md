@@ -261,6 +261,19 @@ Do not remove inputs still used by another study. Shared
 market history and runtime evidence follow separate retention rules. New
 trade-level analyses after cleanup require rerunning the frozen candidate.
 
+Для новых запусков используй команды Project. После успешного завершения
+`yarn research:market strategies` и `yarn research:strategy run` проверяй
+`retention-status.json` в каталоге исследования. При статусе `pending` устрани
+указанную причину и повтори ту же команду.
+Для отдельного сценария включи в его завершающий шаг проверку описи и
+`yarn strategy-release retention --input <inventory.json> --apply` по правилам
+выше. Выполняй этот шаг после всех расчётов, которые используют эти файлы.
+
+Храни отдельную установку в `output/<researchId>/runtime`. На macOS после
+проверенной очистки команды Project через Python 3 объединяют блоки одинаковых
+файлов зависимостей на APFS. У каждой установки остаются свои пути и права
+на запись. При прямом запуске отдельных скриптов этот шаг не выполняется.
+
 Recover old compact results and candidate definitions from existing files only.
 If filling the gaps would require another run, retire the study with its
 original partial/blocked status, record the missing evidence and delete its

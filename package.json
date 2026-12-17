@@ -27,7 +27,7 @@
     "research:strategy": "node ./scripts/research.mjs research:strategy",
     "research:signal": "node ./scripts/research.mjs research:signal",
     "research:market": "node ./scripts/research.mjs research:market",
-    "strategy-release": "tradejs strategy-release",
+    "strategy-release": "node ./scripts/research.mjs strategy-release",
     "runtime-control": "tradejs runtime-control",
     "runtime:manifest": "node ./scripts/write-runtime-package-manifest.mjs",
     "runtime:validate": "node ./scripts/validate-runtime-composition.mjs",
