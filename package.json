@@ -57,14 +57,14 @@
     "observations:check": "node --test scripts/observations.test.mjs observations/*.test.mjs"
   },
   "dependencies": {
-    "@tradejs/app": "3.1.31-beta.352",
+    "@tradejs/app": "3.1.31-beta.353",
     "@tradejs/base": "3.1.9",
-    "@tradejs/cli": "3.1.31-beta.352",
-    "@tradejs/connectors": "3.1.31-beta.352",
-    "@tradejs/core": "3.1.31-beta.352",
-    "@tradejs/indicators": "3.1.31-beta.352",
-    "@tradejs/infra": "3.1.31-beta.352",
-    "@tradejs/node": "3.1.31-beta.352",
+    "@tradejs/cli": "3.1.31-beta.353",
+    "@tradejs/connectors": "3.1.31-beta.353",
+    "@tradejs/core": "3.1.31-beta.353",
+    "@tradejs/indicators": "3.1.31-beta.353",
+    "@tradejs/infra": "3.1.31-beta.353",
+    "@tradejs/node": "3.1.31-beta.353",
     "@tradejs/strategy-adaptive-momentum-ribbon": "3.0.6",
     "@tradejs/strategy-adaptive-trend-channel": "3.0.7",
     "@tradejs/strategy-breakout": "3.0.5",
@@ -93,7 +93,7 @@
     "@tradejs/strategy-trend-shift": "3.0.7",
     "@tradejs/strategy-volatility-compression-breakout": "3.0.6",
     "@tradejs/strategy-volume-divergence": "3.0.8",
-    "@tradejs/types": "3.1.31-beta.352"
+    "@tradejs/types": "3.1.31-beta.353"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",
