@@ -13,6 +13,7 @@ const args = process.argv.slice(2);
 if (
   ![
     "research:core",
+    "ai-pocket-search",
     "research:strategy",
     "research:signal",
     "research:market",
