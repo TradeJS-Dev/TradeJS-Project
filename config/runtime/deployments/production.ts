@@ -3,6 +3,7 @@ import { cupAndHandleRuntime } from "../strategies/cup-and-handle";
 import { doubleTapRuntime } from "../strategies/double-tap";
 import { dragonRuntime } from "../strategies/dragon";
 import { flagRuntime } from "../strategies/flag";
+import { flowRotationRuntime } from "../strategies/flow-rotation";
 import { headAndShouldersRuntime } from "../strategies/head-and-shoulders";
 import { liquidityTailsRuntime } from "../strategies/liquidity-tails";
 import { marketFlushReversalRuntime } from "../strategies/market-flush-reversal";
@@ -36,6 +37,10 @@ export const productionDeployment = {
     Flag: {
       ...flagRuntime,
       config: { ...flagRuntime.config, LEVERAGE: 20 },
+    },
+    FlowRotation: {
+      ...flowRotationRuntime,
+      config: { ...flowRotationRuntime.config, LEVERAGE: 20 },
     },
     HeadAndShoulders: {
       ...headAndShouldersRuntime,

@@ -49,7 +49,7 @@ test("CopyTrading runs RidgeM15 at 20 USDT on the Agent market scope", () => {
 
 test("Production requests 20x, changes only the HS SHORT multiplier and preserves risk limits", () => {
   assert.equal(deployments.production.accountId, "bybit-default");
-  assert.equal(Object.keys(deployments.production.strategies).length, 14);
+  assert.equal(Object.keys(deployments.production.strategies).length, 15);
   for (const [name, strategy] of Object.entries(
     deployments.production.strategies,
   )) {
@@ -77,4 +77,21 @@ test("Production requests 20x, changes only the HS SHORT multiplier and preserve
       name,
     );
   }
+});
+
+test("FlowRotation is enabled only on production at the frozen forward risk", () => {
+  const { production, CopyTrading, Agent } = deployments;
+  const flow = production.strategies.FlowRotation;
+  assert.equal(flow.enabled, true);
+  assert.equal(flow.generation, "flow-rotation-long-v40-20261222");
+  assert.equal(flow.selection, undefined);
+  assert.equal(flow.config.MAX_LOSS_VALUE, 1);
+  assert.equal(flow.config.INTERVAL, "15");
+  assert.equal(flow.config.UNIVERSE, "crypto");
+  assert.equal(flow.config.AI_MODE, "gate");
+  assert.equal(flow.config.AI_ENABLED, true);
+  assert.equal(flow.config.MIN_AI_QUALITY, 4);
+  assert.equal(flow.config.CLOSE_OPPOSITE_POSITIONS, false);
+  assert.equal(CopyTrading.strategies.FlowRotation, undefined);
+  assert.equal(Agent.strategies.FlowRotation, undefined);
 });

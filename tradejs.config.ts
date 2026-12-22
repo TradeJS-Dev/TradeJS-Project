@@ -7,6 +7,7 @@ const config = defineConfig(basePreset, {
     "@tradejs/strategy-trading-patterns",
     "@tradejs/strategy-range-reclaim",
     "@tradejs/strategy-ridge-m15",
+    "@tradejs/strategy-flow-rotation",
   ],
   runtime,
 });
@@ -16,6 +17,7 @@ export default {
   launchReports: {
     Agent: { RidgeM15: "ridge-m15-limit-5-20261126" },
     production: {
+      FlowRotation: "flow-rotation-long-v40-20261222",
       CupAndHandle: "causal-cup-progress-20260825",
       HeadAndShoulders: "rebuilt-long-poc-slope-20260826",
       Dragon: "h5-confirmed-tail-20260831",

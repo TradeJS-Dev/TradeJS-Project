@@ -64,6 +64,7 @@ const requiredFiles = [
   "config/runtime/strategies/double-tap.ts",
   "config/runtime/strategies/dragon.ts",
   "config/runtime/strategies/flag.ts",
+  "config/runtime/strategies/flow-rotation.ts",
   "config/runtime/strategies/trend-follow.ts",
   "config/runtime/strategies/trend-shift.ts",
   "config/runtime/strategies/range-reclaim.ts",
@@ -111,8 +112,8 @@ const strategyDependencies = Object.entries(packageJson.dependencies).filter(
     name.startsWith("@tradejs/strategy-") && name !== "@tradejs/strategy-kit",
 );
 assert(
-  strategyDependencies.length === 27,
-  "All 27 strategy packages must be direct dependencies",
+  strategyDependencies.length === 28,
+  "All 28 strategy packages must be direct dependencies",
 );
 assert(
   !Object.hasOwn(packageJson.dependencies, "@tradejs/strategies"),
@@ -152,6 +153,7 @@ const runtimeConfig = [
   "config/runtime/strategies/double-tap.ts",
   "config/runtime/strategies/dragon.ts",
   "config/runtime/strategies/flag.ts",
+  "config/runtime/strategies/flow-rotation.ts",
   "config/runtime/strategies/trend-follow.ts",
   "config/runtime/strategies/trend-shift.ts",
   "config/runtime/strategies/range-reclaim.ts",
@@ -162,6 +164,8 @@ assert(
   config.includes("defineConfig(basePreset,") &&
     config.includes('"@tradejs/strategy-trading-patterns"') &&
     config.includes('"@tradejs/strategy-range-reclaim"') &&
+    config.includes('"@tradejs/strategy-flow-rotation"') &&
+    config.includes('FlowRotation: "flow-rotation-long-v40-20261222"') &&
     config.includes("runtime,"),
   "basePreset is not active",
 );
@@ -171,6 +175,7 @@ for (const expectedRuntimeConfig of [
   "...doubleTapRuntime,",
   "...dragonRuntime,",
   "...flagRuntime,",
+  "...flowRotationRuntime,",
   "...trendFollowRuntime,",
   "...rangeReclaimRuntime,",
   "enabled: true",
@@ -189,7 +194,7 @@ assert(
 );
 assert(
   (runtimeConfig.match(/satisfies RuntimeStrategyDeclaration/g) ?? [])
-    .length === 6,
+    .length === 7,
   "Every runtime strategy declaration must have a TypeScript contract",
 );
 assert(
