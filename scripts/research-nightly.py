@@ -5,9 +5,12 @@ import math
 import re
 import sys
 import unicodedata
+from collections import Counter
 from research_queue import NIGHTS, QUEUE, hashes, lock, nightly, read, write
 
 DAY = 86400000
+PROTOCOL = 3
+TRACKS = {"improvement": 4, "discovery": 3, "portfolio": 2, "exploration": 1}
 KINDS = {"signal", "core", "gate", "patterns", "model", "portfolio"}
 VERDICTS = {"requires-confirmation", "rejected", "insufficient-data", "no-effect", "blocked"}
 
@@ -89,6 +92,23 @@ def validate_question(q):
     number(q, "maxDrawdown", 0)
 
 
+def validate_plan(run, plan):
+    require(plan["followRule"] == "after-results", "Select the follow-up only after ten results")
+    if not (run / "priority.json").exists():
+        require(not (run / "follow.json").exists(), "Premature follow-up")
+    questions = plan["studies"]
+    require(Counter(q.get("track") for q in questions) == TRACKS, "Expected 4/3/2/1 research tracks")
+    for q in questions:
+        require(text(q, "source") in plan["inputs"], "Observation source missing from inputs")
+        for field in ("observation", "decision", "costCheck"):
+            text(q, field)
+        if q["track"] == "improvement":
+            require(q["kind"] in {"core", "gate", "patterns", "model"}, "Expected a strategy comparison")
+            require(q.get("baseline") in {"deployed", "research"}, "Identify the strategy baseline")
+        if q["track"] == "portfolio":
+            require(q["kind"] in {"portfolio", "model"}, "Expected a portfolio replay")
+
+
 def freeze(run):
     p = read(run / "plan.json")
     start, end = period(p)
@@ -103,14 +123,20 @@ def freeze(run):
     require(len(questions) == 10, "Expected ten hypotheses")
     for q in questions:
         validate_question(q)
+    frozen = run / "frozen.json"
+    # Resume existing events under the rules they were sealed with.
+    protocol = read(frozen)["binding"]["protocol"] if frozen.exists() else PROTOCOL
+    require(protocol in (2, PROTOCOL), "Unknown nightly protocol")
+    if protocol == 3:
+        require(frozen.exists() or not (run / "priority.json").exists(), "Premature priority")
+        validate_plan(run, p)
     for field in ("id", "family", "mechanism"):
         require(len({q[field] if field == "id" else normalize(q[field]) for q in questions}) == 10,
                 "Repeated " + field)
     catalog = read(run / "catalog.json")
     require(catalog["schema"] == "tradejs-research-catalog/v1" and not catalog["issues"], "Check catalog issues")
-    binding = {"protocol": 2, "plan": digest(run / "plan.json"), "catalog": digest(run / "catalog.json"),
+    binding = {"protocol": protocol, "plan": digest(run / "plan.json"), "catalog": digest(run / "catalog.json"),
                "event": digest(run / "event.json"), "inputs": material}
-    frozen = run / "frozen.json"
     if frozen.exists():
         require(read(frozen)["binding"] == binding, "Frozen inputs changed")
         return p
@@ -144,7 +170,7 @@ def freeze(run):
     return p
 
 
-def result(run, q, window, stage):
+def result(run, q, window, stage, protocol):
     file = run / q["id"] / "decision.json"
     row = read(file)
     require(row["id"] == q["id"] and row["verdict"] in VERDICTS, "Wrong decision")
@@ -173,7 +199,14 @@ def result(run, q, window, stage):
                 "Incomplete costs or replay")
         for field in ("requestedRisk", "plannedLoss", "availableRisk"):
             number(row, field, 0)
+        if protocol == 3:
+            for field in ("netPnl", "controlPnl"):
+                base[field] = number(row, field)
+            for field in ("drawdown", "controlDrawdown"):
+                base[field] = number(row, field, 0)
     if status == "requires-confirmation":
+        if protocol == 3 and q.get("track") == "improvement":
+            require(q.get("baseline") == "deployed", "Research baseline cannot establish a deployed improvement")
         require(events >= q["minEvents"] and changed and number(row, "effect") >= q["minEffect"]
                 and number(row, "drawdown", 0) <= q["maxDrawdown"], "Outside frozen criteria")
         if q["kind"] == "gate":
@@ -196,11 +229,63 @@ def result(run, q, window, stage):
     return base
 
 
+def score(rows):
+    full = [r for r in rows if r["economics"] == "full"]
+    deployed = [r for r in full if r["question"]["track"] == "improvement"
+                and r["question"]["baseline"] == "deployed"]
+    improved = [r for r in deployed if r["verdict"] == "requires-confirmation" and r["netPnl"] > 0
+                and (r["netPnl"] > r["controlPnl"] or r["drawdown"] < r["controlDrawdown"])]
+    return {"full": len(full), "diagnostic": len(rows) - len(full),
+            "profitable": sum(r["netPnl"] > 0 for r in full),
+            "beatControl": sum(r["netPnl"] > r["controlPnl"] for r in full),
+            "deployedComparisons": len(deployed), "improvements": len(improved),
+            "improvedStrategies": sorted({r["question"]["strategy"] for r in improved})}
+
+
+def validate_priority(run, follow, summary, parent, q):
+    text(follow, "selectionReason")
+    require(follow["inputs"].get("priority") == "priority.json" and read(run / "priority.json") == summary,
+            "Expected current priority.json for all ten decisions")
+    status = parent["verdict"]
+    if "requires-confirmation" in summary["verdicts"]:
+        require(status == "requires-confirmation", "Expected a promising parent")
+    if follow["mode"] == "failure-cause":
+        require(status in ("rejected", "no-effect"), "Expected a failed parent")
+    if follow["mode"] == "replication":
+        original = parent["question"]
+        for field in ("strategy", "kind", "family", "mechanism", "primaryCohort", "horizon", "control",
+                      "metric", "minEffect", "minEvents", "maxDrawdown", "rejectIf", "track", "baseline"):
+            require(q.get(field) == original.get(field), "Replication changed " + field)
+        inputs = read(run / "frozen.json")["binding"]["inputs"]
+        for key in ("code", "execution", "config", "universe"):
+            require(digest(run / follow["inputs"][key]) == inputs[key], "Replication changed " + key)
+
+
+def replication_status(parent, follow, result):
+    if follow["mode"] != "replication":
+        return "not-tested"
+    pair = (parent, result)
+    if any(r["economics"] != "full" or r["verdict"] == "insufficient-data" for r in pair):
+        return "insufficient-data"
+    if all(r["verdict"] == "requires-confirmation" and r["netPnl"] > 0 for r in pair):
+        return "repeated"
+    return "not-repeated"
+
+
+def priority_receipt(rows, follow):
+    parents = {t["question"]["id"]: t for t in rows[:-1]}
+    require(follow["parent"] in parents, "Unknown parent")
+    return {"status": "completed", "verdict": rows[-1]["verdict"], "parent": follow["parent"],
+            "mode": follow["mode"], "replication": replication_status(parents[follow["parent"]], follow, rows[-1])}
+
+
 def check(run, action):
     p = freeze(run)
+    frozen = read(run / "frozen.json")
     if action == "freeze":
-        return read(run / "frozen.json")
-    rows = [result(run, q, period(p), "main") for q in p["studies"]]
+        return frozen
+    protocol = frozen["binding"]["protocol"]
+    rows = [result(run, q, period(p), "main", protocol) for q in p["studies"]]
     statuses = {t["verdict"] for t in rows}
     if "requires-confirmation" in statuses:
         choices = ["replication", "attribution", "stress"]
@@ -210,11 +295,18 @@ def check(run, action):
         choices = ["failure-cause"]
     summary = {"options": choices, "verdicts": [r["verdict"] for r in rows],
                "decisions": [r["sha256"] for r in rows]}
+    if protocol == 3:
+        require("blocked" not in statuses, "Blocked checks cannot select a follow-up")
+        summary["score"] = score(rows)
     if action == "priority":
+        if protocol == 3:
+            seal(run / "priority.json", summary)
         return summary
     follow = read(run / "follow.json")
     require(follow["mode"] in choices, "Expected " + " or ".join(choices))
-    require(follow["parent"] in {q["id"] for q in p["studies"]}, "Unknown parent")
+    parents = {r["question"]["id"]: r for r in rows}
+    require(follow["parent"] in parents, "Unknown parent")
+    parent = parents[follow["parent"]]
     require(len(follow["studies"]) == 1, "Exactly one follow-up")
     q = follow["studies"][0]
     validate_question(q)
@@ -227,17 +319,26 @@ def check(run, action):
     else:
         require(window == period(p), "Use the same window for attribution")
     require({"universe", "market", "execution", "code", "config"} <= follow["inputs"].keys(), "Incomplete follow-up inputs")
+    if protocol == 3:
+        validate_priority(run, follow, summary, parent, q)
+        if action == "finish":
+            require((run / "follow-frozen.json").exists(), "Freeze the follow-up before running it")
     seal(run / "follow-frozen.json", {**summary, "followSha256": digest(run / "follow.json"),
                                       "inputs": sources(run, follow["inputs"])})
     if action == "follow":
         return summary
-    rows.append(result(run, q, window, "follow"))
+    rows.append(result(run, q, window, "follow", protocol))
     require(not any(t["verdict"] == "blocked" for t in rows), "Blocked checks cannot close the cycle")
     seal(run / "trials.json", {"triggerId": p["triggerId"], "trials": rows})
     files = ("event.json", "frozen.json", "plan.json", "trials.json", "follow-frozen.json", "follow.json", "summary.md")
+    if protocol == 3:
+        files += ("priority.json",)
     receipt = {"status": "completed", "triggerId": p["triggerId"], "primary": 10,
                "priority": {"status": "completed", "verdict": rows[-1]["verdict"]},
                "sha256": {file: digest(run / file) for file in files}}
+    if protocol == 3:
+        receipt["score"] = summary["score"]
+        receipt["priority"] = priority_receipt(rows, follow)
     seal(run / "completed.json", receipt)
     return receipt
 
@@ -258,6 +359,11 @@ def main():
                 require(digest(run / name) == receipt["sha256"][name], "Changed " + name)
             trials = read(run / "trials.json")["trials"]
             require(len(trials) == 11, "Incomplete ledger")
+            if read(run / "frozen.json")["binding"]["protocol"] == 3:
+                require(digest(run / "priority.json") == receipt["sha256"]["priority.json"], "Changed priority.json")
+                require(receipt["score"] == score(trials[:10]), "Changed score")
+                require(receipt["priority"] == priority_receipt(trials, read(run / "follow.json")),
+                        "Changed follow-up result")
             for t in trials:
                 require(t["sha256"] == digest(run / t["question"]["id"] / "decision.json"), "Changed decision")
             data = receipt

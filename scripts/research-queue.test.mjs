@@ -138,7 +138,7 @@ test("manual runs serialize, distinct nights can overlap and duplicate deliverie
   );
 });
 
-test("ten frozen decisions and one causal follow-up survive removal of temporary inputs", (t) => {
+function nightlyFixture(t) {
   const { reserve, file } = fixture(t);
   const run = reserve("event"),
     day = 86400000;
@@ -167,9 +167,23 @@ test("ten frozen decisions and one causal follow-up survive removal of temporary
     createHash("sha256")
       .update(readFileSync(join(run, name)))
       .digest("hex");
-  const questions = Array.from("abcdefghij", (id) => ({
+  const tracks = [
+    ...Array(3).fill("discovery"),
+    ...Array(4).fill("improvement"),
+    "portfolio",
+    "portfolio",
+    "exploration",
+  ];
+  const questions = Array.from("abcdefghij", (id, i) => ({
     id,
-    kind: "signal",
+    track: tracks[i],
+    kind:
+      { improvement: "core", portfolio: "portfolio" }[tracks[i]] ?? "signal",
+    baseline: "deployed",
+    source: "observations",
+    observation: "30 recurring events in development",
+    decision: "change the entry rule",
+    costCheck: "25 bps gross vs 15 bps costs",
     strategy: "Example",
     family: "test-" + id,
     mechanism: "effect-" + id,
@@ -189,6 +203,7 @@ test("ten frozen decisions and one causal follow-up survive removal of temporary
     config: "parameters",
     execution: "fees",
     universe: "list",
+    observations: "observations.json",
   };
   const plan = {
     risk: 10,
@@ -197,7 +212,7 @@ test("ten frozen decisions and one causal follow-up survive removal of temporary
     end: 765 * day,
     snapshot: "example",
     capital: 10000,
-    followRule: "test cause of failure",
+    followRule: "after-results",
     multipleTesting: "Holm",
     inputs,
     studies: questions,
@@ -213,12 +228,114 @@ test("ten frozen decisions and one causal follow-up survive removal of temporary
   };
   for (const p of Object.values(inputs)) save(p, { p });
   save("catalog.json", catalog);
-  save("plan.json", plan);
-  assert.match(call("freeze").stderr, /Repeat without parent/);
   questions[0].parent = "prior";
   questions[0].newEvidence = "new interval";
   save("plan.json", plan);
+  const decision = (q) => {
+    const binding = JSON.parse(readFileSync(join(run, "frozen.json"))).binding;
+    return {
+      id: q.id,
+      binding: hash("frozen.json"),
+      start: plan.start,
+      end: plan.end,
+      controlInputs: binding.inputs,
+      candidateInputs: binding.inputs,
+      evidence: { result: q.id + "/metrics" },
+      events: 50,
+      changed: 40,
+      economics: "diagnostic",
+      verdict: "rejected",
+      reason: "negative",
+    };
+  };
+  const record = (q, extra = {}) => {
+    mkdirSync(join(run, q.id));
+    save(q.id + "/metrics", { effect: -1 });
+    save(q.id + "/decision.json", { ...decision(q), ...extra });
+  };
+  return {
+    run,
+    reserve,
+    call,
+    success,
+    save,
+    hash,
+    questions,
+    inputs,
+    plan,
+    catalog,
+    decision,
+    record,
+    day,
+  };
+}
+
+test("new events need observations, four strategy and two portfolio comparisons, and no preset follow-up", (t) => {
+  const { run, call, save, questions, plan } = nightlyFixture(t);
+  const reject = (changes, error) => {
+    save("plan.json", { ...plan, ...changes });
+    assert.match(call("freeze").stderr, error);
+    assert.ok(!existsSync(join(run, "frozen.json")));
+  };
+  const change = (id, patch) => ({
+    studies: questions.map((q) => (q.id === id ? { ...q, ...patch } : q)),
+  });
+  reject({ followRule: "change the exit after one hour" }, /only after ten/);
+  reject(
+    { studies: questions.map((q) => ({ ...q, track: "discovery" })) },
+    /4\/3\/2\/1/,
+  );
+  reject(change("d", { kind: "signal" }), /strategy comparison/);
+  reject(change("h", { kind: "signal" }), /portfolio replay/);
+  reject(change("a", { source: "missing" }), /Observation source/);
+  reject(change("a", { costCheck: " " }), /costCheck/);
+  reject(change("a", { parent: null }), /Repeat without parent/);
+  save("follow.json", { parent: "a" });
+  reject({}, /Premature/);
+});
+
+test("an existing protocol 2 manifest resumes without rewriting its plan", (t) => {
+  const { hash, plan, save, success, inputs } = nightlyFixture(t);
+  save("plan.json", {
+    ...plan,
+    followRule: "test cause of failure",
+    studies: plan.studies.map((q) => ({
+      ...q,
+      track: undefined,
+      kind: "signal",
+    })),
+  });
+  save("frozen.json", {
+    binding: {
+      protocol: 2,
+      plan: hash("plan.json"),
+      event: hash("event.json"),
+      catalog: hash("catalog.json"),
+      inputs: Object.fromEntries(
+        Object.entries(inputs).map(([k, v]) => [k, hash(v)]),
+      ),
+    },
+  });
+  assert.equal(success("freeze").binding.protocol, 2);
+});
+
+test("ten frozen decisions and one causal follow-up survive removal of temporary inputs", (t) => {
+  const {
+    run,
+    reserve,
+    call,
+    success,
+    save,
+    hash,
+    questions,
+    inputs,
+    plan,
+    catalog,
+    decision,
+    record,
+  } = nightlyFixture(t);
   const frozen = success("freeze");
+  assert.equal(frozen.binding.protocol, 3);
   assert.equal(frozen.coveredDays, 4);
   save("data", "altered");
   assert.match(call("freeze").stderr, /Frozen inputs/);
@@ -228,39 +345,26 @@ test("ten frozen decisions and one causal follow-up survive removal of temporary
   save("catalog.json", catalog, other);
   save("plan.json", { ...plan, triggerId: "other" }, other);
   assert.match(call("freeze", other).stderr, /Repeat without parent/);
-  const decision = (q) => ({
-    id: q.id,
-    binding: hash("frozen.json"),
-    start: plan.start,
-    end: plan.end,
-    controlInputs: frozen.binding.inputs,
-    candidateInputs: frozen.binding.inputs,
-    evidence: { result: q.id + "/metrics" },
-    events: 50,
-    changed: 40,
-    economics: "diagnostic",
-    verdict: "rejected",
-    reason: "negative",
-  });
-  for (const q of questions) {
-    mkdirSync(join(run, q.id));
-    save(q.id + "/metrics", { effect: -1 });
-    save(q.id + "/decision.json", decision(q));
-  }
+  for (const q of questions) record(q);
   const first = decision(questions[0]);
   save("a/decision.json", { ...first, candidateInputs: {} });
   assert.match(call("priority").stderr, /Mismatched/);
   save("a/decision.json", { ...first, economics: "full" });
   assert.match(call("priority").stderr, /Incomplete costs/);
-  save("a/decision.json", {
-    ...first,
-    verdict: "requires-confirmation",
-    effect: 5,
-    drawdown: 5,
-  });
-  assert.ok(success("priority").options.includes("replication"));
+  save("a/decision.json", { ...first, verdict: "blocked" });
+  assert.match(call("priority").stderr, /Blocked/);
   save("a/decision.json", first);
-  assert.deepEqual(success("priority").options, ["failure-cause"]);
+  save("follow.json", { parent: "a" });
+  assert.match(call("priority").stderr, /Premature/);
+  rmSync(join(run, "follow.json"));
+  const priority = success("priority");
+  assert.deepEqual(priority.options, ["failure-cause"]);
+  const savedPriority = readFileSync(join(run, "priority.json"));
+  assert.deepEqual(JSON.parse(savedPriority), priority);
+  save("a/decision.json", { ...first, reason: "changed" });
+  assert.match(call("priority").stderr, /Frozen evidence/);
+  save("a/decision.json", first);
+  assert.deepEqual(success("priority"), priority);
   const next = { ...questions[0], id: "check" };
   const follow = {
     parent: "a",
@@ -268,25 +372,149 @@ test("ten frozen decisions and one causal follow-up survive removal of temporary
     end: plan.end,
     mode: "replication",
     studies: [next],
-    inputs,
+    selectionReason: "The main loss was concentrated in one week",
+    inputs: { ...inputs, priority: "priority.json" },
   };
   save("follow.json", follow);
   assert.match(call("follow").stderr, /failure-cause/);
   follow.mode = "failure-cause";
   save("follow.json", follow);
+  save("a/decision.json", { ...first, reason: "changed" });
+  assert.match(call("follow").stderr, /current priority/);
+  save("a/decision.json", first);
+  save("follow.json", { ...follow, selectionReason: "" });
+  assert.match(call("follow").stderr, /selectionReason/);
+  save("follow.json", follow);
+  assert.match(call("finish").stderr, /Freeze the follow-up/);
   success("follow");
+  const followInputs = JSON.parse(
+    readFileSync(join(run, "follow-frozen.json")),
+  ).inputs;
   mkdirSync(join(run, "check"));
   save("check/metrics", { effect: -1 });
   save("check/decision.json", { ...decision(next), verdict: "blocked" });
   assert.match(call("finish").stderr, /Blocked/);
   save("check/decision.json", {
     ...decision(next),
+    controlInputs: followInputs,
+    candidateInputs: followInputs,
     followSha256: hash("follow.json"),
   });
   save("summary.md", "complete");
-  assert.equal(success("finish").primary, 10);
+  const receipt = success("finish");
+  assert.equal(receipt.primary, 10);
+  assert.equal(receipt.score.full, 0);
+  assert.equal(receipt.score.diagnostic, 10);
+  assert.equal(receipt.priority.replication, "not-tested");
   rmSync(join(run, "data"));
   assert.equal(success("verify").status, "completed");
+  save("priority.json", {});
+  assert.match(call("verify").stderr, /Changed priority/);
+  writeFileSync(join(run, "priority.json"), savedPriority);
   save("a/decision.json", { ...first, reason: "changed" });
   assert.match(call("verify").stderr, /Changed decision/);
+});
+
+test("cash profit, beating a losing control and lower drawdown are distinct, replication keeps the rule", (t) => {
+  const {
+    run,
+    success,
+    call,
+    save,
+    hash,
+    questions,
+    inputs,
+    plan,
+    decision,
+    record,
+    day,
+  } = nightlyFixture(t);
+  success("freeze");
+  const cash = {
+    economics: "full",
+    fees: true,
+    slippage: true,
+    funding: true,
+    replayed: true,
+    requestedRisk: 10,
+    plannedLoss: 9.9,
+    availableRisk: 100,
+    netPnl: -15,
+    controlPnl: -30,
+    drawdown: 60,
+    controlDrawdown: 70,
+  };
+  const gain = {
+    ...cash,
+    netPnl: 90,
+    controlPnl: 100,
+    effect: 10,
+    verdict: "requires-confirmation",
+    reason: "Smaller drawdown within the profit limit",
+  };
+  for (const q of questions)
+    record(q, q.id === "d" ? gain : q.id === "e" ? cash : {});
+  const parent = questions[3];
+  save("d/decision.json", { ...decision(parent), ...gain, controlPnl: null });
+  assert.match(call("priority").stderr, /controlPnl/);
+  save("d/decision.json", { ...decision(parent), ...gain });
+  const priority = success("priority");
+  assert.deepEqual(priority.score, {
+    full: 2,
+    diagnostic: 8,
+    profitable: 1,
+    beatControl: 1,
+    deployedComparisons: 2,
+    improvements: 1,
+    improvedStrategies: ["Example"],
+  });
+  assert.ok(priority.options.includes("replication"));
+  const next = { ...parent, id: "replica" };
+  const follow = {
+    parent: "d",
+    selectionReason: "Only profitable rule that lowers drawdown",
+    mode: "replication",
+    studies: [next],
+    start: plan.start - 365 * day,
+    end: plan.start,
+    inputs: { ...inputs, priority: "priority.json" },
+  };
+  save("follow.json", { ...follow, parent: "e" });
+  assert.match(call("follow").stderr, /promising parent/);
+  save("follow.json", {
+    ...follow,
+    start: follow.start + day,
+    end: follow.end + day,
+  });
+  assert.match(call("follow").stderr, /Overlapping/);
+  save("follow.json", { ...follow, studies: [{ ...next, minEffect: 0 }] });
+  assert.match(call("follow").stderr, /Replication changed minEffect/);
+  save("follow.json", {
+    ...follow,
+    inputs: { ...follow.inputs, execution: "parameters" },
+  });
+  assert.match(call("follow").stderr, /Replication changed execution/);
+  save("follow.json", follow);
+  success("follow");
+  const manifest = JSON.parse(
+    readFileSync(join(run, "follow-frozen.json")),
+  ).inputs;
+  record(next, {
+    ...gain,
+    controlInputs: manifest,
+    candidateInputs: manifest,
+    start: follow.start,
+    end: follow.end,
+    followSha256: hash("follow.json"),
+  });
+  save("summary.md", "complete");
+  const receipt = success("finish");
+  assert.deepEqual(receipt.score, priority.score);
+  assert.equal(receipt.priority.replication, "repeated");
+  assert.deepEqual(success("verify"), receipt);
+  save("completed.json", {
+    ...receipt,
+    score: { ...receipt.score, profitable: 2 },
+  });
+  assert.match(call("verify").stderr, /Changed score/);
 });
