@@ -2,7 +2,7 @@ import type { RuntimeStrategyDeclaration } from "@tradejs/types";
 import { tradingPatternsTickers } from "../ticker-sets/trading-patterns-e-20261006";
 
 export const tradingPatternsRuntime = {
-  generation: "e-late-entry-short-own-risk1-20261006",
+  generation: "grouped-flag-short-20261225",
   enabled: true,
   selection: { tickers: tradingPatternsTickers },
   config: {

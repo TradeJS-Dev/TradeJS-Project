@@ -76,6 +76,7 @@ export const productionDeployment = {
         ...tradingPatternsRuntime.config,
         LEVERAGE: 20,
         HEADSHOULDERS_SHORT_RISK_MULTIPLIER: 0.5,
+        GROUPED_FLAG_SHORT: true,
       },
     },
     TrendFollow: {

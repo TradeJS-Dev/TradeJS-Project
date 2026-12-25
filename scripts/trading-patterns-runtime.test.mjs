@@ -30,7 +30,7 @@ const declaration = loadDeclaration(
   "config/runtime/strategies/trading-patterns.ts",
 ).tradingPatternsRuntime;
 
-test("variant E runs both directions at risk 1 on hourly bars", () => {
+test("TradingPatterns runs both directions at risk 1 on hourly bars", () => {
   assert.equal(declaration.enabled, true);
   assert.equal(declaration.config.INTERVAL, "60");
   assert.equal(declaration.config.MAX_LOSS_VALUE, 1);

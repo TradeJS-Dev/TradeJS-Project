@@ -10,6 +10,9 @@ export const copyTradingDeployment = {
   assetClasses: ["crypto"],
   tickers: [...ridgeM15Tickers],
   strategies: {
-    RidgeM15: { enabled: true, config: { MAX_LOSS_VALUE: 20 } },
+    RidgeM15: {
+      enabled: true,
+      config: { MAX_LOSS_VALUE: 20, RIDGE_VARIANT_F: true },
+    },
   },
 } satisfies RuntimeDeploymentDeclaration;

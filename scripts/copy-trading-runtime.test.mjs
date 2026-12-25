@@ -29,7 +29,7 @@ const loadDeclaration = (relativePath) => {
 const deployments = loadDeclaration("config/runtime/index.ts").runtime
   .deployments;
 
-test("CopyTrading runs RidgeM15 at 20 USDT on the Agent market scope", () => {
+test("CopyTrading and Agent run RidgeM15 F at 20 and 1 USDT on the same market scope", () => {
   const { CopyTrading: copy, Agent: agent } = deployments;
 
   assert.equal(copy.accountId, "bybit-tradejs");
@@ -42,12 +42,22 @@ test("CopyTrading runs RidgeM15 at 20 USDT on the Agent market scope", () => {
     structuredClone(copy.tickers),
     structuredClone(agent.tickers),
   );
+  assert.equal(agent.accountId, "tradejs-agent");
+  assert.deepEqual(structuredClone(agent.strategies), {
+    RidgeM15: {
+      enabled: true,
+      config: { MAX_LOSS_VALUE: 1, RIDGE_VARIANT_F: true },
+    },
+  });
   assert.deepEqual(structuredClone(copy.strategies), {
-    RidgeM15: { enabled: true, config: { MAX_LOSS_VALUE: 20 } },
+    RidgeM15: {
+      enabled: true,
+      config: { MAX_LOSS_VALUE: 20, RIDGE_VARIANT_F: true },
+    },
   });
 });
 
-test("Production requests 20x, changes only the HS SHORT multiplier and preserves risk limits", () => {
+test("Production requests 20x, enables G-base with half-risk HS SHORT and preserves risk limits", () => {
   assert.equal(deployments.production.accountId, "bybit-default");
   assert.equal(Object.keys(deployments.production.strategies).length, 15);
   for (const [name, strategy] of Object.entries(
@@ -70,7 +80,10 @@ test("Production requests 20x, changes only the HS SHORT multiplier and preserve
           ...original.config,
           LEVERAGE: 20,
           ...(name === "TradingPatterns"
-            ? { HEADSHOULDERS_SHORT_RISK_MULTIPLIER: 0.5 }
+            ? {
+                HEADSHOULDERS_SHORT_RISK_MULTIPLIER: 0.5,
+                GROUPED_FLAG_SHORT: true,
+              }
             : {}),
         },
       }),

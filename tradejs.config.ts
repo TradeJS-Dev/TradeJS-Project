@@ -15,7 +15,7 @@ const config = defineConfig(basePreset, {
 export default {
   ...config,
   launchReports: {
-    Agent: { RidgeM15: "ridge-m15-limit-5-20261126" },
+    Agent: { RidgeM15: "ridge-m15-f-20261225" },
     production: {
       FlowRotation: "flow-rotation-long-v40-20261222",
       CupAndHandle: "causal-cup-progress-20260825",
@@ -28,12 +28,13 @@ export default {
       MarketFlushReversal: "protected-v1-h1range50-20260824",
       DoubleTap: "production-reference-20260908",
       StructureZones: "transition-breakout-20260825",
-      TradingPatterns: "hs-short-half-risk-20261205",
+      TradingPatterns: "grouped-flag-short-20261225",
       RangeReclaim: "intersection-low-low-short-20261113",
       TrendShift: "short-q5-20260819",
       TrendFollow: "short-breadth-loss-guard-20260819",
     },
     CopyTrading: {
+      RidgeM15: "ridge-m15-f-20261225",
       DoubleTap: "production-reference-20260908",
       HeadAndShoulders: "rebuilt-long-poc-slope-20260826",
       LiquidityTails: "h2b-body-volume-20260829",

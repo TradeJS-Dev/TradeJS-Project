@@ -10,6 +10,9 @@ export const agentDeployment = {
   assetClasses: ["crypto"],
   tickers: [...ridgeM15Tickers],
   strategies: {
-    RidgeM15: { enabled: true, config: { MAX_LOSS_VALUE: 1 } },
+    RidgeM15: {
+      enabled: true,
+      config: { MAX_LOSS_VALUE: 1, RIDGE_VARIANT_F: true },
+    },
   },
 } satisfies RuntimeDeploymentDeclaration;
