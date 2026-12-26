@@ -1,11 +1,12 @@
 import type { RuntimeStrategyDeclaration } from "@tradejs/types";
 
 export const cupAndHandleRuntime = {
-  generation: "cup-btc-hour-20261226",
+  generation: "cup-btc-spent-20261226",
   enabled: true,
   config: {
     INTERVAL: "15",
     CUPHANDLE_FILTER_BTC_1H: true,
+    CUPHANDLE_FILTER_SPENT: true,
     CLOSE_OPPOSITE_POSITIONS: false,
     BACKTEST_PRICE_MODE: "open",
     AI_ENABLED: true,

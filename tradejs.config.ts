@@ -21,7 +21,7 @@ export default {
     production: {
       PooledRisk: "pooled-risk-two-20261226",
       FlowRotation: "flow-rotation-long-v40-20261222",
-      CupAndHandle: "cup-btc-hour-20261226",
+      CupAndHandle: "cup-btc-spent-20261226",
       HeadAndShoulders: "shoulders-range-20261226",
       Dragon: "h5-confirmed-tail-20260831",
       LiquidityTails: "h2b-body-volume-20260829",

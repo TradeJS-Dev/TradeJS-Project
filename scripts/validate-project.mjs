@@ -190,7 +190,7 @@ assert(
     config.includes('FlowRotation: "flow-rotation-long-v40-20261222"') &&
     config.includes('"@tradejs/strategy-pooled-risk"') &&
     config.includes('PooledRisk: "pooled-risk-two-20261226"') &&
-    config.includes('CupAndHandle: "cup-btc-hour-20261226"') &&
+    config.includes('CupAndHandle: "cup-btc-spent-20261226"') &&
     config.includes('HeadAndShoulders: "shoulders-range-20261226"') &&
     config.includes("runtime,"),
   "basePreset is not active",

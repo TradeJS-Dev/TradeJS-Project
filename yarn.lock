@@ -1497,14 +1497,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tradejs/strategy-cup-and-handle@npm:3.0.9":
-  version: 3.0.9
-  resolution: "@tradejs/strategy-cup-and-handle@npm:3.0.9"
+"@tradejs/strategy-cup-and-handle@npm:3.0.10":
+  version: 3.0.10
+  resolution: "@tradejs/strategy-cup-and-handle@npm:3.0.10"
   peerDependencies:
     "@tradejs/core": ^3.0.1
     "@tradejs/strategy-kit": ^3.0.5
     "@tradejs/types": ^3.0.1
-  checksum: 10c0/73617b0650d8c94254eb20911789ced6d52f194cbb05bc4a74a6cbcb9b2099faad716f699e6dd8f18a953cc5d86e3fd4b669cb33bcbbb7d668776e39635ba720
+  checksum: 10c0/df2c2a4fa485b900fa74551728eec19e568e05b74e1c4e98364e92143dd45c32e30ae8f17e6686562e23cbe24448f895ac7eb73830687deba9ce9aa50d828f61
   languageName: node
   linkType: hard
 
@@ -6180,7 +6180,7 @@ __metadata:
     "@tradejs/strategy-adaptive-momentum-ribbon": "npm:3.0.6"
     "@tradejs/strategy-adaptive-trend-channel": "npm:3.0.7"
     "@tradejs/strategy-breakout": "npm:3.0.5"
-    "@tradejs/strategy-cup-and-handle": "npm:3.0.9"
+    "@tradejs/strategy-cup-and-handle": "npm:3.0.10"
     "@tradejs/strategy-diamond": "npm:0.1.4"
     "@tradejs/strategy-double-tap": "npm:3.0.7"
     "@tradejs/strategy-dragon": "npm:0.1.5"

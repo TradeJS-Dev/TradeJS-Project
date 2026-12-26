@@ -109,10 +109,12 @@ test("FlowRotation is enabled only on production at the frozen forward risk", ()
   assert.equal(Agent.strategies.FlowRotation, undefined);
 });
 
-test("Production enables both pattern filters and the isolated two-slot portfolio", () => {
+test("Production enables BTC and CupSpent, the range filter and the isolated two-slot portfolio", () => {
   const { production, CopyTrading, Agent } = deployments;
   const { CupAndHandle, HeadAndShoulders, PooledRisk } = production.strategies;
   assert.equal(CupAndHandle.config.CUPHANDLE_FILTER_BTC_1H, true);
+  assert.equal(CupAndHandle.config.CUPHANDLE_FILTER_SPENT, true);
+  assert.equal(CupAndHandle.generation, "cup-btc-spent-20261226");
   assert.equal(
     HeadAndShoulders.module,
     "@tradejs/strategy-head-and-shoulders-forward",
