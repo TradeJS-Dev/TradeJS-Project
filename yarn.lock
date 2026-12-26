@@ -1453,6 +1453,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@tradejs/plugin-cryptohftdata@npm:0.1.1":
+  version: 0.1.1
+  resolution: "@tradejs/plugin-cryptohftdata@npm:0.1.1"
+  dependencies:
+    hyparquet: "npm:1.35.3"
+  peerDependencies:
+    "@tradejs/types": ^3.1.30
+  checksum: 10c0/4ee0ba644fedd496bcad2fb5675bac8a4f2f08dc9b0a7d119bd9484202bf433b63cf6cbee8fc0a5ba27b29b8aa0f6c95831a4e8239d0ecef31dd1af493910c39
+  languageName: node
+  linkType: hard
+
 "@tradejs/strategy-adaptive-momentum-ribbon@npm:3.0.6":
   version: 3.0.6
   resolution: "@tradejs/strategy-adaptive-momentum-ribbon@npm:3.0.6"
@@ -4303,6 +4314,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"hyparquet@npm:1.35.3":
+  version: 1.35.3
+  resolution: "hyparquet@npm:1.35.3"
+  checksum: 10c0/94e3addab0a14094ed56dab663c8f1d651ab006b099ec2eb5b2c2d84279706c22bc079a5cdfc995016717effdab217ace191ae1502a61e21b6cfa4fdb2f7be93
+  languageName: node
+  linkType: hard
+
 "iconv-lite@npm:^0.7.3, iconv-lite@npm:~0.7.0":
   version: 0.7.3
   resolution: "iconv-lite@npm:0.7.3"
@@ -6134,6 +6152,7 @@ __metadata:
     "@tradejs/indicators": "npm:3.1.31-beta.365"
     "@tradejs/infra": "npm:3.1.31-beta.365"
     "@tradejs/node": "npm:3.1.31-beta.365"
+    "@tradejs/plugin-cryptohftdata": "npm:0.1.1"
     "@tradejs/strategy-adaptive-momentum-ribbon": "npm:3.0.6"
     "@tradejs/strategy-adaptive-trend-channel": "npm:3.0.7"
     "@tradejs/strategy-breakout": "npm:3.0.5"
