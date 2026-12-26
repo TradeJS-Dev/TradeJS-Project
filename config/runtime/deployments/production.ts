@@ -7,6 +7,7 @@ import { flowRotationRuntime } from "../strategies/flow-rotation";
 import { headAndShouldersRuntime } from "../strategies/head-and-shoulders";
 import { liquidityTailsRuntime } from "../strategies/liquidity-tails";
 import { marketFlushReversalRuntime } from "../strategies/market-flush-reversal";
+import { pooledRiskRuntime } from "../strategies/pooled-risk";
 import { rangeReclaimRuntime } from "../strategies/range-reclaim";
 import { relativeRotationRuntime } from "../strategies/relative-rotation";
 import { structureZonesRuntime } from "../strategies/structure-zones";
@@ -53,6 +54,10 @@ export const productionDeployment = {
     MarketFlushReversal: {
       ...marketFlushReversalRuntime,
       config: { ...marketFlushReversalRuntime.config, LEVERAGE: 20 },
+    },
+    PooledRisk: {
+      ...pooledRiskRuntime,
+      config: { ...pooledRiskRuntime.config, LEVERAGE: 20 },
     },
     RangeReclaim: {
       ...rangeReclaimRuntime,

@@ -59,7 +59,7 @@ test("CopyTrading and Agent run RidgeM15 F at 20 and 1 USDT on the same market s
 
 test("Production requests 20x, enables G-base with half-risk HS SHORT and preserves risk limits", () => {
   assert.equal(deployments.production.accountId, "bybit-default");
-  assert.equal(Object.keys(deployments.production.strategies).length, 15);
+  assert.equal(Object.keys(deployments.production.strategies).length, 16);
   for (const [name, strategy] of Object.entries(
     deployments.production.strategies,
   )) {
@@ -107,4 +107,28 @@ test("FlowRotation is enabled only on production at the frozen forward risk", ()
   assert.equal(flow.config.CLOSE_OPPOSITE_POSITIONS, false);
   assert.equal(CopyTrading.strategies.FlowRotation, undefined);
   assert.equal(Agent.strategies.FlowRotation, undefined);
+});
+
+test("Production enables both pattern filters and the isolated two-slot portfolio", () => {
+  const { production, CopyTrading, Agent } = deployments;
+  const { CupAndHandle, HeadAndShoulders, PooledRisk } = production.strategies;
+  assert.equal(CupAndHandle.config.CUPHANDLE_FILTER_BTC_1H, true);
+  assert.equal(
+    HeadAndShoulders.module,
+    "@tradejs/strategy-head-and-shoulders-forward",
+  );
+  assert.equal(HeadAndShoulders.config.HEADSHOULDERS_FILTER_RANGE_EDGE, true);
+  for (const strategy of [CupAndHandle, HeadAndShoulders, PooledRisk]) {
+    assert.equal(strategy.enabled, true);
+    assert.equal(strategy.config.MAX_LOSS_VALUE, 1);
+    assert.equal(strategy.config.INTERVAL, "15");
+  }
+  assert.equal(PooledRisk.generation, "pooled-risk-two-20261226");
+  assert.equal(PooledRisk.config.UNIVERSE, "crypto");
+  const { tickers } = PooledRisk.selection;
+  assert.equal(tickers.length, 805);
+  assert.equal(new Set(tickers).size, tickers.length);
+  assert.ok(tickers.every((ticker) => /^[A-Z0-9]+USDT$/.test(ticker)));
+  for (const d of [CopyTrading, Agent])
+    assert.equal(d.strategies.PooledRisk, undefined);
 });

@@ -1,10 +1,13 @@
 import type { RuntimeStrategyDeclaration } from "@tradejs/types";
 
 export const headAndShouldersRuntime = {
-  generation: "rebuilt-long-poc-slope-risk1-20260826",
+  // RidgeM15 still requires the original 3.0.10 package.
+  module: "@tradejs/strategy-head-and-shoulders-forward",
+  generation: "shoulders-range-20261226",
   enabled: true,
   config: {
     INTERVAL: "15",
+    HEADSHOULDERS_FILTER_RANGE_EDGE: true,
     CLOSE_OPPOSITE_POSITIONS: false,
     BACKTEST_PRICE_MODE: "open",
     AI_ENABLED: true,

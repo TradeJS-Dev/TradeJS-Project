@@ -2,7 +2,10 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { assertProjectTradejsVersion } from "./tradejs-version.mjs";
+import {
+  assertProjectTradejsVersion,
+  resolveProjectTradejsDependency,
+} from "./tradejs-version.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (relativePath) =>
@@ -65,6 +68,9 @@ const requiredFiles = [
   "config/runtime/strategies/dragon.ts",
   "config/runtime/strategies/flag.ts",
   "config/runtime/strategies/flow-rotation.ts",
+  "config/runtime/strategies/pooled-risk.ts",
+  "config/runtime/strategies/cup-and-handle.ts",
+  "config/runtime/strategies/head-and-shoulders.ts",
   "config/runtime/strategies/trend-follow.ts",
   "config/runtime/strategies/trend-shift.ts",
   "config/runtime/strategies/range-reclaim.ts",
@@ -105,15 +111,28 @@ assert(
   "TradeJS-Project must depend on @tradejs/base",
 );
 for (const [name, version] of tradejsDependencies) {
-  assertProjectTradejsVersion(name, version);
+  if (
+    name.startsWith("@tradejs/strategy-") &&
+    name !== "@tradejs/strategy-kit"
+  ) {
+    resolveProjectTradejsDependency(name, version);
+  } else {
+    assertProjectTradejsVersion(name, version);
+  }
 }
 const strategyDependencies = Object.entries(packageJson.dependencies).filter(
   ([name]) =>
     name.startsWith("@tradejs/strategy-") && name !== "@tradejs/strategy-kit",
 );
 assert(
-  strategyDependencies.length === 28,
-  "All 28 strategy packages must be direct dependencies",
+  strategyDependencies.length === 30 &&
+    new Set(
+      strategyDependencies.map(
+        ([name, version]) =>
+          resolveProjectTradejsDependency(name, version).packageName,
+      ),
+    ).size === 29,
+  "Expected 29 distinct strategy packages and one pinned forward alias",
 );
 assert(
   !Object.hasOwn(packageJson.dependencies, "@tradejs/strategies"),
@@ -154,6 +173,9 @@ const runtimeConfig = [
   "config/runtime/strategies/dragon.ts",
   "config/runtime/strategies/flag.ts",
   "config/runtime/strategies/flow-rotation.ts",
+  "config/runtime/strategies/pooled-risk.ts",
+  "config/runtime/strategies/cup-and-handle.ts",
+  "config/runtime/strategies/head-and-shoulders.ts",
   "config/runtime/strategies/trend-follow.ts",
   "config/runtime/strategies/trend-shift.ts",
   "config/runtime/strategies/range-reclaim.ts",
@@ -166,6 +188,10 @@ assert(
     config.includes('"@tradejs/strategy-range-reclaim"') &&
     config.includes('"@tradejs/strategy-flow-rotation"') &&
     config.includes('FlowRotation: "flow-rotation-long-v40-20261222"') &&
+    config.includes('"@tradejs/strategy-pooled-risk"') &&
+    config.includes('PooledRisk: "pooled-risk-two-20261226"') &&
+    config.includes('CupAndHandle: "cup-btc-hour-20261226"') &&
+    config.includes('HeadAndShoulders: "shoulders-range-20261226"') &&
     config.includes("runtime,"),
   "basePreset is not active",
 );
@@ -176,6 +202,9 @@ for (const expectedRuntimeConfig of [
   "...dragonRuntime,",
   "...flagRuntime,",
   "...flowRotationRuntime,",
+  "...pooledRiskRuntime,",
+  "...cupAndHandleRuntime,",
+  "...headAndShouldersRuntime,",
   "...trendFollowRuntime,",
   "...rangeReclaimRuntime,",
   "enabled: true",
@@ -194,7 +223,7 @@ assert(
 );
 assert(
   (runtimeConfig.match(/satisfies RuntimeStrategyDeclaration/g) ?? [])
-    .length === 7,
+    .length === 10,
   "Every runtime strategy declaration must have a TypeScript contract",
 );
 assert(
