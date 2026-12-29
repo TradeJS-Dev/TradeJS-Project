@@ -88,7 +88,7 @@
     "@tradejs/strategy-liquidity-zones": "3.0.6",
     "@tradejs/strategy-ma-strategy": "3.0.6",
     "@tradejs/strategy-market-flush-reversal": "3.0.10",
-    "@tradejs/strategy-pooled-risk": "0.1.1",
+    "@tradejs/strategy-pooled-risk": "0.1.2",
     "@tradejs/strategy-range-reclaim": "0.1.6",
     "@tradejs/strategy-relative-rotation": "3.0.7",
     "@tradejs/strategy-ridge-m15": "0.1.10",

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { pooledRisk } from "@tradejs/strategy-pooled-risk";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -109,7 +110,7 @@ test("FlowRotation is enabled only on production at the frozen forward risk", ()
   assert.equal(Agent.strategies.FlowRotation, undefined);
 });
 
-test("Production enables BTC and CupSpent, the range filter and the isolated two-slot portfolio", () => {
+test("Production enables BTC and CupSpent, the range filter and the three shared OpenThird positions", () => {
   const { production, CopyTrading, Agent } = deployments;
   const { CupAndHandle, HeadAndShoulders, PooledRisk } = production.strategies;
   assert.equal(CupAndHandle.config.CUPHANDLE_FILTER_BTC_1H, true);
@@ -125,8 +126,16 @@ test("Production enables BTC and CupSpent, the range filter and the isolated two
     assert.equal(strategy.config.MAX_LOSS_VALUE, 1);
     assert.equal(strategy.config.INTERVAL, "15");
   }
-  assert.equal(PooledRisk.generation, "pooled-risk-two-20261226");
+  assert.equal(PooledRisk.generation, "pooled-risk-open-third-20261229");
   assert.equal(PooledRisk.config.UNIVERSE, "crypto");
+  assert.equal(pooledRisk.liveScope, "children");
+  assert.equal(pooledRisk.execution.maxPositions, 3);
+  const children = pooledRisk.resolveChildren(PooledRisk.config);
+  assert.equal(children.length, 2);
+  for (const { config } of children) {
+    assert.equal(config.MAX_LOSS_VALUE, 1);
+    assert.equal(config.AI_MODE, "gate");
+  }
   const { tickers } = PooledRisk.selection;
   assert.equal(tickers.length, 805);
   assert.equal(new Set(tickers).size, tickers.length);

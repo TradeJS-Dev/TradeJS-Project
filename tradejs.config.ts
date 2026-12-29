@@ -19,7 +19,7 @@ export default {
   launchReports: {
     Agent: { RidgeM15: "ridge-m15-f-20261225" },
     production: {
-      PooledRisk: "pooled-risk-two-20261226",
+      PooledRisk: "pooled-risk-open-third-20261229",
       FlowRotation: "flow-rotation-long-v40-20261222",
       CupAndHandle: "cup-btc-spent-20261226",
       HeadAndShoulders: "shoulders-range-20261226",

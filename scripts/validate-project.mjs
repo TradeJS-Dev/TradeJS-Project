@@ -189,7 +189,7 @@ assert(
     config.includes('"@tradejs/strategy-flow-rotation"') &&
     config.includes('FlowRotation: "flow-rotation-long-v40-20261222"') &&
     config.includes('"@tradejs/strategy-pooled-risk"') &&
-    config.includes('PooledRisk: "pooled-risk-two-20261226"') &&
+    config.includes('PooledRisk: "pooled-risk-open-third-20261229"') &&
     config.includes('CupAndHandle: "cup-btc-spent-20261226"') &&
     config.includes('HeadAndShoulders: "shoulders-range-20261226"') &&
     config.includes("runtime,"),

@@ -1,4 +1,4 @@
-// Frozen Bybit USDT selection for pooled-risk-two-20261226.
+// Frozen Bybit USDT selection shared by the two-slot control and OpenThird.
 export const pooledRiskTickers = [
   "0GUSDT",
   "1000000BABYDOGEUSDT",

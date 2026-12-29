@@ -1685,16 +1685,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tradejs/strategy-pooled-risk@npm:0.1.1":
-  version: 0.1.1
-  resolution: "@tradejs/strategy-pooled-risk@npm:0.1.1"
+"@tradejs/strategy-pooled-risk@npm:0.1.2":
+  version: 0.1.2
+  resolution: "@tradejs/strategy-pooled-risk@npm:0.1.2"
   peerDependencies:
     "@tradejs/core": ^3.1.30
     "@tradejs/strategy-cup-and-handle": ^3.0.8
     "@tradejs/strategy-head-and-shoulders": ^3.0.10
     "@tradejs/strategy-kit": ^3.0.7
     "@tradejs/types": ^3.1.30
-  checksum: 10c0/d8d1aeab9dffa3622ee2235972fdca0fd6b5f2b3a935fca88bd7c4e16fc98ca7d927a368fe7e899c0a65bab6eeb1639b990ea367b7735ff68917ec199fd071b6
+  checksum: 10c0/549163bba406d671c78052d2cbebd0b33628c7ce547a9860bd13d9dd9f31faa23aaf5a5af6b93bb5933f6413b7f245fc12d3e1a92932ba97a6dd850dee8b813f
   languageName: node
   linkType: hard
 
@@ -6197,7 +6197,7 @@ __metadata:
     "@tradejs/strategy-liquidity-zones": "npm:3.0.6"
     "@tradejs/strategy-ma-strategy": "npm:3.0.6"
     "@tradejs/strategy-market-flush-reversal": "npm:3.0.10"
-    "@tradejs/strategy-pooled-risk": "npm:0.1.1"
+    "@tradejs/strategy-pooled-risk": "npm:0.1.2"
     "@tradejs/strategy-range-reclaim": "npm:0.1.6"
     "@tradejs/strategy-relative-rotation": "npm:3.0.7"
     "@tradejs/strategy-ridge-m15": "npm:0.1.10"

@@ -2,7 +2,7 @@ import type { RuntimeStrategyDeclaration } from "@tradejs/types";
 import { pooledRiskTickers } from "../ticker-sets/pooled-risk";
 
 export const pooledRiskRuntime = {
-  generation: "pooled-risk-two-20261226",
+  generation: "pooled-risk-open-third-20261229",
   enabled: true,
   selection: { tickers: [...pooledRiskTickers] },
   config: {
