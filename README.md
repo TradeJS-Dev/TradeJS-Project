@@ -4,6 +4,15 @@ The personal TradeJS project and production runtime image for `app.tradejs.dev`.
 It is the explicit layer between the published TradeJS engine/packages and
 `TradeJS-Deploy`.
 
+> **[Trading risks](https://docs.tradejs.dev/introduction/trading-risks)**
+>
+> TradeJS strategies, signals and examples do not constitute investment advice.
+> Backtests simulate trades on historical data and cannot guarantee future returns.
+>
+> You can lose your entire trading capital. Leverage magnifies losses. Software
+> errors, connection failures and exchange outages can delay or prevent orders.
+> You are responsible for your settings, risk limits and trading decisions.
+
 This repository was created with the real public generator:
 
 ```bash
