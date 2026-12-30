@@ -180,6 +180,13 @@ TRADEJS_FRAMEWORK_REPOSITORY_ROOT=../investing \
   --strategy TrendLine
 ```
 
+Project loads `@tradejs/plugin-indicatorts` from its installed dependencies.
+Run `yarn checks:indicators` to verify all 11 values in
+`baseContext.pluginIndicators` and their AI projections. The offline test uses
+synthetic candles, both module formats, the installed strategy adapters,
+checkpoint recovery and dataset replay. It also runs as part of `yarn checks`.
+Generate fresh AI exports for the new feature set.
+
 All official TradeJS skills in `.codex/skills` are one checksum-managed
 snapshot sourced from TradeJS. Never edit or copy that snapshot manually in
 this Project. Update it only through an explicitly selected generator build:

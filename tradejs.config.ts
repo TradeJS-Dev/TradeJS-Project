@@ -3,6 +3,7 @@ import { defineConfig } from "@tradejs/core/config";
 import { runtime } from "./config/runtime";
 
 const config = defineConfig(basePreset, {
+  indicators: ["@tradejs/plugin-indicatorts"],
   dataProviders: ["@tradejs/plugin-cryptohftdata"],
   strategies: [
     "@tradejs/strategy-trading-patterns",
