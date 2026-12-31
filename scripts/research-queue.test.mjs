@@ -403,6 +403,8 @@ test("ten frozen decisions and one causal follow-up survive removal of temporary
   save("summary.md", "complete");
   const receipt = success("finish");
   assert.equal(receipt.primary, 10);
+  assert.equal(receipt.levels.main.unrated, 10);
+  assert.equal(receipt.levels.follow.level, null);
   assert.equal(receipt.score.full, 0);
   assert.equal(receipt.score.diagnostic, 10);
   assert.equal(receipt.priority.replication, "not-tested");
@@ -517,4 +519,253 @@ test("cash profit, beating a losing control and lower drawdown are distinct, rep
     score: { ...receipt.score, profitable: 2 },
   });
   assert.match(call("verify").stderr, /Changed score/);
+});
+
+function readinessFixture(
+  t,
+  { fresh = false, overlap = false, history = false } = {},
+) {
+  const f = nightlyFixture(t);
+  const { run, save, hash, questions, plan, inputs, success, record, day } = f;
+  const parent = questions[3];
+  parent.policy = "skip";
+  plan.start = 3000 * day;
+  plan.end = plan.start + 365 * day;
+  save("plan.json", plan);
+  if (history) {
+    const catalog = JSON.parse(readFileSync(join(run, "catalog.json")));
+    const start = plan.end - 2190 * day;
+    catalog.exposures.push({ start, end: start + day });
+    save("catalog.json", catalog);
+  }
+  assert.equal(success("freeze").binding.levelsVersion, 1);
+  const cash = {
+    economics: "full",
+    replayed: true,
+    fees: true,
+    slippage: true,
+    funding: true,
+    requestedRisk: 10,
+    plannedLoss: 9.9,
+    availableRisk: 20,
+    effect: 10,
+    netPnl: 30,
+    controlPnl: 20,
+    drawdown: 30,
+    controlDrawdown: 35,
+    verdict: "requires-confirmation",
+  };
+  for (const q of questions)
+    record(
+      q,
+      q === parent ? { ...cash, events: 3, verdict: "insufficient-data" } : {},
+    );
+  const priority = success("priority");
+  assert.deepEqual(priority.replicationParents, [parent.id]);
+  assert.equal(priority.score.improvements, 0);
+  const next = { ...parent, id: "replica" };
+  const end = overlap ? plan.start : plan.end - 1825 * day;
+  const follow = {
+    parent: parent.id,
+    selectionReason: "Check an uncertain gain without changing the policy",
+    mode: "replication",
+    studies: [next],
+    start: end - 365 * day,
+    end,
+    inputs: { ...inputs, priority: "priority.json" },
+  };
+  save("follow.json", { ...follow, studies: [{ ...next, policy: "reverse" }] });
+  assert.match(f.call("follow").stderr, /Replication changed trading rule/);
+  save("follow.json", follow);
+  success("follow");
+  const shared = JSON.parse(
+    readFileSync(join(run, "follow-frozen.json")),
+  ).inputs;
+  record(next, {
+    ...cash,
+    controlInputs: shared,
+    candidateInputs: shared,
+    start: follow.start,
+    end: follow.end,
+    followSha256: hash("follow.json"),
+    untouched: fresh,
+  });
+  save("summary.md", "research");
+  function extend(n, { gap = false, pass = true, loss = false } = {}) {
+    const folder = n + "y";
+    const dir = folder + "/" + parent.id;
+    mkdirSync(join(run, dir), { recursive: true });
+    const files = Object.fromEntries(
+      ["universe", "config", "code", "execution"].map((k) => [
+        k,
+        "../" + inputs[k],
+      ]),
+    );
+    const sums = Object.fromEntries(
+      Object.keys(files).map((k) => [k, hash(inputs[k])]),
+    );
+    const start = plan.end - n * 365 * day;
+    save(folder + "/plan.json", {
+      ...plan,
+      start,
+      originalSha256: hash("plan.json"),
+      followSha256: hash("follow.json"),
+      studies: [parent],
+      inputs: files,
+    });
+    save(folder + "/frozen.json", {
+      binding: { inputs: sums, plan: hash(folder + "/plan.json") },
+    });
+    const binding = hash(folder + "/frozen.json");
+    if (gap) {
+      save(dir + "/incomplete.json", {
+        binding,
+        id: parent.id,
+        available: [plan.start, plan.end],
+        gaps: [[start, plan.start]],
+        reason: "cache begins later",
+      });
+      return;
+    }
+    const arm = (pnl) => ({
+      full: { ALL: { pnl: n * pnl } },
+      ...Object.fromEntries(
+        ["I", "II", "III", "IV", "V"]
+          .slice(0, n)
+          .map((k) => [k, { ALL: { pnl } }]),
+      ),
+    });
+    const net = loss ? 1 : 3;
+    save(dir + "/statistics.json", {
+      thresholds: {
+        delta: true,
+        risk: true,
+        trade: true,
+        week: true,
+        instrument: true,
+        adjusted: pass,
+        stress: true,
+        newPeriod: false,
+      },
+      windows: { candidate: arm(net), control: arm(2) },
+    });
+    save(dir + "/decision.json", {
+      ...cash,
+      id: parent.id,
+      binding,
+      start,
+      end: plan.end,
+      candidateInputs: sums,
+      controlInputs: sums,
+      netPnl: n * net,
+      controlPnl: n * 2,
+      effect: n * (net - 2),
+      events: 50,
+      changed: 40,
+      metrics: hash(dir + "/statistics.json"),
+    });
+  }
+  return { ...f, extend };
+}
+
+test("sparse annual gains get extended, failed long economics withdraw the level", (t) => {
+  const { success, call, extend } = readinessFixture(t);
+  const preview = success("levels");
+  assert.equal(preview.deployed.promising, 1);
+  assert.equal(preview.main.total, 10);
+  assert.equal(preview.follow.replicationOf, "d");
+  assert.deepEqual(preview.pending, ["3y/d"]);
+  assert.match(call("finish").stderr, /Missing extended research/);
+  extend(3, { loss: true });
+  const result = success("finish").levels;
+  assert.equal(result.deployed.annualEdge, 1);
+  assert.equal(result.studies[3].level, null);
+  assert.equal(result.studies[3]["3y"].status, "failed");
+  assert.deepEqual(result.pending, []);
+});
+
+test("a failed adjusted threshold stops expansion despite a profitable replay", (t) => {
+  const { success, extend } = readinessFixture(t);
+  extend(3, { pass: false });
+  assert.equal(success("finish").levels.deployed.promising, 1);
+});
+
+test("five years are mandatory after passing three, missing history remains explicit", (t) => {
+  const { success, call, extend } = readinessFixture(t, { fresh: true });
+  extend(3);
+  assert.deepEqual(success("levels").pending, ["5y/d"]);
+  assert.match(call("finish").stderr, /5y\/d/);
+  extend(5, { gap: true });
+  const result = success("finish").levels;
+  assert.equal(result.deployed["forward-candidate"], 1);
+  assert.equal(result.studies[3]["5y"].status, "incomplete");
+  assert.equal(result.deployed.confirmed, 0);
+});
+
+for (const options of [
+  {},
+  { fresh: true, overlap: true },
+  { fresh: true, history: true },
+  { fresh: true },
+]) {
+  test(
+    "confirmation needs untouched dates outside all replays " +
+      JSON.stringify(options),
+    (t) => {
+      const { call, success, extend, save } = readinessFixture(t, options);
+      extend(3);
+      extend(5);
+      const receipt = success("finish");
+      const level =
+        options.fresh && !options.overlap && !options.history
+          ? "confirmed"
+          : "forward-candidate";
+      assert.equal(receipt.levels.deployed[level], 1);
+      assert.equal(receipt.levels.studies[3].level, level);
+      assert.deepEqual(success("verify"), receipt);
+      save("5y/d/statistics.json", {});
+      assert.match(call("verify").stderr, /Changed extension metrics/);
+    },
+  );
+}
+
+test("a failed fifth year window cannot be hidden behind the three year pass", (t) => {
+  const { success, extend } = readinessFixture(t, { fresh: true });
+  extend(3);
+  extend(5, { pass: false });
+  const result = success("finish").levels;
+  assert.equal(result.studies[3].level, "promising");
+  assert.deepEqual(result.studies[3]["5y"].failed, ["adjusted"]);
+});
+
+test("drawdown-only gains require a predeclared profit budget", (t) => {
+  const { questions, record, plan, success, save } = nightlyFixture(t);
+  questions[3].maxProfitLoss = 10;
+  questions[4].maxProfitLoss = 9;
+  save("plan.json", plan);
+  success("freeze");
+  for (const q of questions)
+    record(q, {
+      economics: "full",
+      fees: true,
+      slippage: true,
+      funding: true,
+      replayed: true,
+      requestedRisk: 10,
+      plannedLoss: 9,
+      availableRisk: 20,
+      netPnl: 90,
+      controlPnl: 100,
+      drawdown: 50,
+      controlDrawdown: 70,
+    });
+  assert.deepEqual(success("priority").replicationParents, ["d"]);
+});
+
+test("old protocol 3 freezes retain their original format", (t) => {
+  const { success, save } = nightlyFixture(t);
+  const old = success("freeze");
+  delete old.binding.levelsVersion;
+  save("frozen.json", old);
+  assert.deepEqual(success("freeze"), old);
 });

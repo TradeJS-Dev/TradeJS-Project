@@ -6,18 +6,13 @@ import re
 import sys
 import unicodedata
 from collections import Counter
-from research_queue import NIGHTS, QUEUE, hashes, lock, nightly, read, write
+from research_queue import NIGHTS, QUEUE, lock, nightly, read, write
+from research_levels import DAY, assess, digest, economic_edge, require
 
-DAY = 86400000
 PROTOCOL = 3
 TRACKS = {"improvement": 4, "discovery": 3, "portfolio": 2, "exploration": 1}
 KINDS = {"signal", "core", "gate", "patterns", "model", "portfolio"}
 VERDICTS = {"requires-confirmation", "rejected", "insufficient-data", "no-effect", "blocked"}
-
-
-def require(ok, message):
-    if not ok:
-        raise ValueError(message)
 
 
 def text(row, key):
@@ -31,10 +26,6 @@ def number(row, key, low=None):
     require(type(value) in (float, int) and math.isfinite(value) and (low is None or value >= low),
             f"Invalid {key}")
     return value
-
-
-def digest(path):
-    return next(iter(hashes([path]).values()))
 
 
 def seal(path, value):
@@ -90,6 +81,8 @@ def validate_question(q):
     number(q, "minEvents", 1)
     number(q, "minEffect", 0)
     number(q, "maxDrawdown", 0)
+    if "maxProfitLoss" in q:
+        number(q, "maxProfitLoss", 0)
 
 
 def validate_plan(run, plan):
@@ -137,6 +130,8 @@ def freeze(run):
     require(catalog["schema"] == "tradejs-research-catalog/v1" and not catalog["issues"], "Check catalog issues")
     binding = {"protocol": protocol, "plan": digest(run / "plan.json"), "catalog": digest(run / "catalog.json"),
                "event": digest(run / "event.json"), "inputs": material}
+    if not frozen.exists() or "levelsVersion" in read(frozen)["binding"]:
+        binding["levelsVersion"] = 1
     if frozen.exists():
         require(read(frozen)["binding"] == binding, "Frozen inputs changed")
         return p
@@ -256,7 +251,16 @@ def validate_priority(run, follow, summary, parent, q):
         for field in ("strategy", "kind", "family", "mechanism", "primaryCohort", "horizon", "control",
                       "metric", "minEffect", "minEvents", "maxDrawdown", "rejectIf", "track", "baseline"):
             require(q.get(field) == original.get(field), "Replication changed " + field)
-        inputs = read(run / "frozen.json")["binding"]["inputs"]
+        binding = read(run / "frozen.json")["binding"]
+        if "levelsVersion" in binding:
+            if "replicationParents" in summary:
+                require(follow["parent"] in summary["replicationParents"], "No annual edge for replication")
+            # Permit new identifiers, labels and dates, never new trading parameters.
+            ignored = {"id", "chartTitle", "chartSubtitle", "testSince", "legend"}
+            def rule(item):
+                return {k: v for k, v in item.items() if k not in ignored}
+            require(rule(q) == rule(original), "Replication changed trading rule")
+        inputs = binding["inputs"]
         for key in ("code", "execution", "config", "universe"):
             require(digest(run / follow["inputs"][key]) == inputs[key], "Replication changed " + key)
 
@@ -298,6 +302,11 @@ def check(run, action):
     if protocol == 3:
         require("blocked" not in statuses, "Blocked checks cannot select a follow-up")
         summary["score"] = score(rows)
+        if "levelsVersion" in frozen["binding"] and choices == ["failure-cause"]:
+            eligible = [r["question"]["id"] for r in rows if economic_edge(r["question"], r)]
+            if eligible:
+                summary["replicationParents"] = eligible
+                summary["options"] = choices = [*choices, "replication"]
     if action == "priority":
         if protocol == 3:
             seal(run / "priority.json", summary)
@@ -329,29 +338,38 @@ def check(run, action):
         return summary
     rows.append(result(run, q, window, "follow", protocol))
     require(not any(t["verdict"] == "blocked" for t in rows), "Blocked checks cannot close the cycle")
+    if action == "levels":
+        require(protocol == 3, "Levels require protocol 3")
+        return assess(run, rows)
+    levels = assess(run, rows, final=True) if "levelsVersion" in frozen["binding"] else None
     seal(run / "trials.json", {"triggerId": p["triggerId"], "trials": rows})
     files = ("event.json", "frozen.json", "plan.json", "trials.json", "follow-frozen.json", "follow.json", "summary.md")
     if protocol == 3:
         files += ("priority.json",)
+    if levels:
+        seal(run / "levels.json", levels)
+        files += ("levels.json",)
     receipt = {"status": "completed", "triggerId": p["triggerId"], "primary": 10,
                "priority": {"status": "completed", "verdict": rows[-1]["verdict"]},
                "sha256": {file: digest(run / file) for file in files}}
     if protocol == 3:
         receipt["score"] = summary["score"]
         receipt["priority"] = priority_receipt(rows, follow)
+    if levels:
+        receipt["levels"] = levels
     seal(run / "completed.json", receipt)
     return receipt
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["freeze", "priority", "follow", "finish", "verify"])
+    parser.add_argument("action", choices=["freeze", "priority", "follow", "levels", "finish", "verify"])
     action = parser.parse_args().action
     run = nightly()
     require(run, "Set TRADEJS_NIGHTLY_RUN to a reserved event")
     # Only metadata publication needs serialization. Nightly workers never take the manual lock.
     with lock(QUEUE / "protocol.lock"):
-        if action == "verify":
+        if action == "verify" or (action == "levels" and (run / "completed.json").exists()):
             receipt = read(run / "completed.json")
             require(receipt.get("status") == "completed" and receipt["primary"] == 10 and
                     receipt["priority"]["status"] == "completed", "Incomplete event")
@@ -366,7 +384,18 @@ def main():
                         "Changed follow-up result")
             for t in trials:
                 require(t["sha256"] == digest(run / t["question"]["id"] / "decision.json"), "Changed decision")
-            data = receipt
+            binding = read(run / "frozen.json")["binding"]
+            if "levelsVersion" in binding:
+                require(digest(run / "catalog.json") == binding["catalog"], "Changed research catalog")
+                require(binding["levelsVersion"] == 1 and
+                        digest(run / "levels.json") == receipt["sha256"]["levels.json"] and
+                        read(run / "levels.json") == receipt["levels"] == assess(run, trials, final=True),
+                        "Changed research levels")
+            if action == "levels":
+                require(binding["protocol"] == 3, "Levels require protocol 3")
+                data = receipt["levels"] if "levelsVersion" in binding else assess(run, trials)
+            else:
+                data = receipt
         else:
             data = check(run, action)
         print(json.dumps(data, ensure_ascii=False, indent=2))
